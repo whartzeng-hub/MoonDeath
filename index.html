@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1215" />
+    <meta name="description" content="MoonDeath — 走入月光下的花园。一款原创黑暗童话风格的 2D RPG。" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23cee1d1' d='M32 4a20 20 0 1 0 12 32A19 19 0 0 1 32 4'/%3E%3C/svg%3E" />
+    <title>MoonDeath · 月光花园</title>
+  </head>
+  <body>
+    <main id="app" aria-label="MoonDeath 游戏">
+      <div id="game" aria-label="月光花园游戏画面"></div>
+      <section id="title-screen" class="title-screen" aria-labelledby="game-title">
+        <div class="edition"><span class="small-moon">☾</span> AN ORIGINAL DARK FAIRY TALE</div>
+        <div class="title-content">
+          <p class="eyebrow">在长夜尽头，仍有花盛开</p>
+          <h1 id="game-title">Moon<span>Death</span></h1>
+          <div class="title-rule"><i></i><span>✧</span><i></i></div>
+          <p class="subtitle">月光花园</p>
+          <p class="invitation">循着微光，走入一场尚未醒来的梦。</p>
+          <button id="start-game" class="start-button" type="button">踏入花园 <span aria-hidden="true">↗</span></button>
+          <button id="show-controls" class="text-button" type="button">旅人手记 · 操作说明</button>
+        </div>
+        <footer class="title-footer"><span>序章之前 · M0</span><span>月光会记得每一位来客</span><span>PC / MOBILE</span></footer>
+      </section>
+      <section id="hud" class="hud" aria-label="探索界面" hidden>
+        <header class="world-header"><div class="location"><span class="small-moon">☾</span><div><span class="eyebrow">THE MOONLIT GARDEN</span><h2>月光花园</h2></div></div><button id="open-menu" class="icon-button" aria-label="打开旅人手记" type="button">☰</button></header>
+        <aside class="world-note"><span class="note-line"></span><p>沿石径探索花园<br><span>试着靠近那口旧井</span></p></aside>
+        <div id="interaction-prompt" class="interaction-prompt" role="status" hidden><kbd>E</kbd> <span>触碰旧井的石沿</span></div>
+        <div id="toast" class="toast" role="status" hidden></div>
+        <footer class="world-footer"><span class="desktop-hint"><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> 移动 <i>·</i> <kbd>E</kbd> 交互 <i>·</i> <kbd>Esc</kbd> 手记</span><span class="garden-signature">☾ 月下，请慢行</span></footer>
+        <div id="touch-controls" class="touch-controls" aria-label="触屏控制">
+          <div id="joystick" class="joystick" role="group" aria-label="移动摇杆"><span class="joystick-cross"></span><div id="joystick-knob" class="joystick-knob"></div></div>
+          <button id="touch-interact" class="touch-interact" type="button" aria-label="与旧井交互" disabled><span aria-hidden="true">✧</span><small>交互</small></button>
+        </div>
+      </section>
+      <dialog id="journal" aria-labelledby="journal-title">
+        <p class="eyebrow">TRAVELLER’S NOTES</p><h2 id="journal-title">旅人手记</h2>
+        <p>这是一片供你漫步的月光花园。沿着石径走一走，看看旧井边还留着什么。</p>
+        <dl><dt>电脑</dt><dd>WASD / 方向键移动，E 交互，Esc 打开或关闭手记。</dd><dt>手机</dt><dd>拖动左下摇杆移动，靠近旧井后点击右下「交互」。横屏视野更开阔，也支持竖屏。</dd></dl>
+        <p class="journal-footnote">M0 工程演示 · 程序生成的原创占位图形。尚无战斗、背包、剧情或存档。</p>
+        <div class="journal-actions"><button id="close-journal" class="start-button" type="button">继续旅途</button><button id="return-title" class="text-button" type="button">返回标题</button></div>
+      </dialog>
+      <div id="fatal-error" class="fatal-error" role="alert" hidden>花园暂时无法打开。请刷新页面，或尝试更新 Chrome、Edge、Firefox 或 Safari。</div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

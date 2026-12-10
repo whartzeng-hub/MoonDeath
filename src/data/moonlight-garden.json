@@ -1,0 +1,28 @@
+{
+  "type": "map", "version": "1.10", "tiledversion": "1.12.2",
+  "orientation": "orthogonal", "renderorder": "right-down", "infinite": false,
+  "width": 40, "height": 30, "tilewidth": 48, "tileheight": 48,
+  "nextlayerid": 4, "nextobjectid": 16, "tilesets": [],
+  "layers": [
+    { "id": 1, "name": "Spawns", "type": "objectgroup", "opacity": 1, "visible": true, "x": 0, "y": 0, "objects": [
+      { "id": 1, "name": "player", "type": "spawn", "x": 960, "y": 1030, "width": 0, "height": 0, "point": true }
+    ] },
+    { "id": 2, "name": "Obstacles", "type": "objectgroup", "opacity": 1, "visible": true, "x": 0, "y": 0, "objects": [
+      { "id": 2, "name": "western-bed", "type": "flowerbed", "x": 544, "y": 650, "width": 224, "height": 116 },
+      { "id": 3, "name": "eastern-bed", "type": "flowerbed", "x": 1152, "y": 650, "width": 224, "height": 116 },
+      { "id": 4, "name": "western-bed-south", "type": "flowerbed", "x": 544, "y": 924, "width": 224, "height": 116 },
+      { "id": 5, "name": "eastern-bed-south", "type": "flowerbed", "x": 1152, "y": 924, "width": 224, "height": 116 },
+      { "id": 6, "name": "western-bench", "type": "bench", "x": 650, "y": 510, "width": 120, "height": 35 },
+      { "id": 7, "name": "eastern-bench", "type": "bench", "x": 1150, "y": 510, "width": 120, "height": 35 },
+      { "id": 8, "name": "west-tree", "type": "tree", "x": 300, "y": 720, "width": 44, "height": 32 },
+      { "id": 9, "name": "east-tree", "type": "tree", "x": 1560, "y": 720, "width": 44, "height": 32 },
+      { "id": 10, "name": "northwest-tree", "type": "tree", "x": 480, "y": 360, "width": 44, "height": 32 },
+      { "id": 11, "name": "northeast-tree", "type": "tree", "x": 1396, "y": 360, "width": 44, "height": 32 },
+      { "id": 12, "name": "southern-stones", "type": "stone", "x": 1260, "y": 1180, "width": 85, "height": 40 },
+      { "id": 13, "name": "north-wall", "type": "wall", "x": 640, "y": 280, "width": 640, "height": 40 }
+    ] },
+    { "id": 3, "name": "Interactions", "type": "objectgroup", "opacity": 1, "visible": true, "x": 0, "y": 0, "objects": [
+      { "id": 14, "name": "old-well", "type": "well", "x": 912, "y": 790, "width": 96, "height": 64 }
+    ] }
+  ]
+}
