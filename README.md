@@ -51,6 +51,8 @@ Windows PowerShell 如果限制 `npm.ps1`，可使用 `npm.cmd install`、`npm.c
 
 当前 `moonlight-garden.json` 只有对象图层，没有瓦片图集。地面与装饰仍由程序绘制，当前碰撞只使用矩形对象。M1.1 将在不重建现有工程的前提下接入正式 Tiled 瓦片图层、独立碰撞对象、交互对象以及角色精灵动画。
 
+M1.1 地图尺寸、图层、对象数据和资源需求的技术规格草案见 [正式地图规格](docs/M1.1-MAP-SPEC.md)。尺寸和美术资源仍待确认。
+
 ```text
 src/
   main.ts                       游戏入口
