@@ -29,6 +29,8 @@ export interface TiledGarden {
 
 type TiledObject = Phaser.Types.Tilemaps.TiledObject;
 
+const depthScale = 100;
+
 const requiredTileLayers = ['Ground', 'Paths', 'GroundDetails'] as const;
 const requiredObjectLayers = ['Decor', 'Collision', 'Spawns', 'Interactions', 'Exits'] as const;
 
@@ -118,7 +120,9 @@ function rectangleFrom(object: TiledObject, label: string): { x: number; y: numb
 function drawDecor(scene: Phaser.Scene, object: TiledObject): void {
   const x = object.x ?? 0;
   const rootY = object.y ?? 0;
-  const depth = rootY - 0.5 + object.id * 0.001;
+  // Decor is sorted by its bottom-center root. The object ID is a stable
+  // secondary key, so equal roots never depend on creation order.
+  const depth = rootY * depthScale + object.id;
   const graphics = scene.add.graphics().setDepth(depth);
   const type = object.type || object.name;
 

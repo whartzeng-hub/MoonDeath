@@ -100,16 +100,31 @@ function drawObject(scene: Phaser.Scene, o: GardenObject, random: Phaser.Math.Ra
 }
 
 export function createPlayerTexture(scene: Phaser.Scene): void {
-  if (scene.textures.exists('traveller')) return;
-  const g = scene.add.graphics();
-  g.fillStyle(0x111b25).fillTriangle(22, 15, 6, 50, 38, 50);
-  g.fillStyle(0x87969a).fillTriangle(22, 16, 8, 46, 35, 46);
-  g.fillStyle(0x596d78).fillTriangle(22, 20, 22, 46, 36, 46);
-  g.fillStyle(0xbcc3ad).fillCircle(22, 16, 11);
-  g.fillStyle(0x263641).fillEllipse(22, 18, 14, 13);
-  g.fillStyle(0xd6c8a5).fillCircle(19, 19, 2);
-  g.fillStyle(0x26313a).fillRect(14, 46, 7, 7).fillRect(25, 46, 7, 7);
-  g.fillStyle(0xe2d3a1).fillRoundedRect(31, 32, 6, 9, 2);
-  g.generateTexture('traveller', 44, 58);
-  g.destroy();
+  const directions = ['down', 'up', 'left', 'right'] as const;
+  for (const direction of directions) {
+    for (let frame = 0; frame < 3; frame++) {
+      const key = `traveller-${direction}-${frame}`;
+      if (scene.textures.exists(key)) continue;
+      const g = scene.add.graphics();
+      const step = frame === 1 ? 0 : frame === 0 ? -2 : 2;
+      const bob = frame === 1 ? 0 : frame === 0 ? -1 : 1;
+      const leftLeg = direction === 'left' ? step : -step;
+      const rightLeg = direction === 'left' ? -step : step;
+      g.fillStyle(0x26313a).fillRoundedRect(13 + leftLeg, 43 + bob, 7, 11, 2);
+      g.fillStyle(0x26313a).fillRoundedRect(24 + rightLeg, 43 + bob, 7, 11, 2);
+      g.fillStyle(0x111b25).fillTriangle(22, 14 + bob, 6, 48 + bob, 38, 48 + bob);
+      g.fillStyle(0x87969a).fillTriangle(22, 17 + bob, 9, 45 + bob, 35, 45 + bob);
+      g.fillStyle(0x596d78).fillTriangle(22, 20 + bob, 22, 45 + bob, 35, 45 + bob);
+      g.fillStyle(0xe2d3a1).fillRoundedRect(direction === 'left' ? 5 : 32, 30 + bob, 6, 9, 2);
+      g.fillStyle(0xbcc3ad).fillCircle(22, 16 + bob, 11);
+      g.fillStyle(0x263641).fillEllipse(22, 18 + bob, 15, 13);
+      if (direction === 'down') {
+        g.fillStyle(0xd6c8a5).fillCircle(18, 19 + bob, 2).fillCircle(26, 19 + bob, 2);
+      } else if (direction === 'left' || direction === 'right') {
+        g.fillStyle(0xd6c8a5).fillCircle(direction === 'left' ? 17 : 27, 19 + bob, 2);
+      }
+      g.generateTexture(key, 44, 58);
+      g.destroy();
+    }
+  }
 }

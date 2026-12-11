@@ -22,25 +22,31 @@
           <button id="start-game" class="start-button" type="button">踏入花园 <span aria-hidden="true">↗</span></button>
           <button id="show-controls" class="text-button" type="button">旅人手记 · 操作说明</button>
         </div>
-        <footer class="title-footer"><span>序章之前 · M0</span><span>月光会记得每一位来客</span><span>PC / MOBILE</span></footer>
+        <footer class="title-footer"><span>序章之前 · 月光花园</span><span>月光会记得每一位来客</span><span>PC / MOBILE</span></footer>
       </section>
       <section id="hud" class="hud" aria-label="探索界面" hidden>
         <header class="world-header"><div class="location"><span class="small-moon">☾</span><div><span class="eyebrow">THE MOONLIT GARDEN</span><h2>月光花园</h2></div></div><button id="open-menu" class="icon-button" aria-label="打开旅人手记" type="button">☰</button></header>
-        <aside class="world-note"><span class="note-line"></span><p>沿石径探索花园<br><span>试着靠近那口旧井</span></p></aside>
-        <div id="interaction-prompt" class="interaction-prompt" role="status" hidden><kbd>E</kbd> <span>触碰旧井的石沿</span></div>
+        <aside class="world-note"><span class="note-line"></span><p>沿石径探索花园<br><span>靠近人或物件按 E 互动</span></p></aside>
+        <div id="interaction-prompt" class="interaction-prompt" role="status" hidden><kbd>E</kbd> <span></span></div>
         <div id="toast" class="toast" role="status" hidden></div>
         <footer class="world-footer"><span class="desktop-hint"><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> 移动 <i>·</i> <kbd>E</kbd> 交互 <i>·</i> <kbd>Esc</kbd> 手记</span><span class="garden-signature">☾ 月下，请慢行</span></footer>
         <div id="touch-controls" class="touch-controls" aria-label="触屏控制">
           <div id="joystick" class="joystick" role="group" aria-label="移动摇杆"><span class="joystick-cross"></span><div id="joystick-knob" class="joystick-knob"></div></div>
-          <button id="touch-interact" class="touch-interact" type="button" aria-label="与旧井交互" disabled><span aria-hidden="true">✧</span><small>交互</small></button>
+          <button id="touch-interact" class="touch-interact" type="button" aria-label="交互" disabled><span aria-hidden="true">✧</span><small>交互</small></button>
         </div>
       </section>
       <dialog id="journal" aria-labelledby="journal-title">
         <p class="eyebrow">TRAVELLER’S NOTES</p><h2 id="journal-title">旅人手记</h2>
-        <p>这是一片供你漫步的月光花园。沿着石径走一走，看看旧井边还留着什么。</p>
-        <dl><dt>电脑</dt><dd>WASD / 方向键移动，E 交互，Esc 打开或关闭手记。</dd><dt>手机</dt><dd>拖动左下摇杆移动，靠近旧井后点击右下「交互」。横屏视野更开阔，也支持竖屏。</dd></dl>
-        <p class="journal-footnote">M0 工程演示 · 程序生成的原创占位图形。尚无战斗、背包、剧情或存档。</p>
+        <p>沿主路或西侧小径探索。靠近人物、旧井或石碑时，按 E 查看临时反馈。</p>
+        <dl><dt>电脑</dt><dd>WASD / 方向键移动，E 交互，Esc 打开或关闭手记。</dd><dt>手机</dt><dd>拖动左下摇杆移动，靠近交互对象后点右下按钮。横屏视野更开阔，也支持竖屏。</dd></dl>
+        <p class="journal-footnote">月光花园探索关卡 · 角色与环境为程序占位图形。</p>
         <div class="journal-actions"><button id="close-journal" class="start-button" type="button">继续旅途</button><button id="return-title" class="text-button" type="button">返回标题</button></div>
+      </dialog>
+      <dialog id="conversation" class="conversation" aria-labelledby="conversation-title">
+        <p class="eyebrow">A QUIET ENCOUNTER</p>
+        <h2 id="conversation-title"></h2>
+        <p id="conversation-text"></p>
+        <div class="journal-actions"><button id="close-conversation" class="start-button" type="button">继续</button></div>
       </dialog>
       <div id="fatal-error" class="fatal-error" role="alert" hidden>花园暂时无法打开。请刷新页面，或尝试更新 Chrome、Edge、Firefox 或 Safari。</div>
     </main>
