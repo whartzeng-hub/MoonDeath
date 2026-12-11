@@ -26,7 +26,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const direction = keyboardActive ? keyboard : analog;
     const input = paused ? { x: 0, y: 0 } : clampDirection(direction.x, direction.y);
     this.setVelocity(input.x * this.speed, input.y * this.speed);
-    this.setDepth(this.y);
+    const body = this.body as Phaser.Physics.Arcade.Body;
+    this.setDepth(body.bottom);
     this.shadow.setPosition(this.x, this.y + 1).setDepth(this.y - 1);
     const walking = input.x !== 0 || input.y !== 0;
     this.setAngle(walking ? Math.sin(time / 95) * 3 : 0);

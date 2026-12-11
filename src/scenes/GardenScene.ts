@@ -2,21 +2,31 @@ import Phaser from 'phaser';
 import { Player } from '../character/Player';
 import { VirtualJoystick } from '../input/VirtualJoystick';
 import { GardenUI } from '../ui/GardenUI';
-import { createGarden, createPlayerTexture, gardenSize, spawn, well } from '../world/garden';
+import { createPlayerTexture } from '../world/garden';
+import { createTiledGarden, type GardenInteraction, type TiledGarden } from '../world/tiledGarden';
 
 export class GardenScene extends Phaser.Scene {
   private player!: Player;
   private joystick!: VirtualJoystick;
   private ui!: GardenUI;
+  private garden!: TiledGarden;
+  private oldWell!: GardenInteraction;
 
   constructor() { super('Garden'); }
 
+  preload(): void {
+    this.load.tilemapTiledJSON('moonlit-garden', 'assets/maps/moonlit-garden.json');
+    this.load.image('moonlit-garden-placeholder', 'assets/maps/moonlit-garden-placeholder.png');
+  }
+
   create(): void {
-    const obstacles = createGarden(this, true)!;
+    this.garden = createTiledGarden(this);
+    this.oldWell = this.garden.interactions.find((interaction) => interaction.id === 'old-well')
+      ?? this.garden.interactions[0];
+    if (!this.oldWell) throw new Error('Moonlit Garden map is missing an interaction area.');
     createPlayerTexture(this);
-    this.physics.world.setBounds(28, 28, gardenSize.width - 56, gardenSize.height - 56);
-    this.player = new Player(this, spawn.x, spawn.y);
-    this.physics.add.collider(this.player, obstacles);
+    this.player = new Player(this, this.garden.spawn.x, this.garden.spawn.y);
+    this.physics.add.collider(this.player, this.garden.obstacles);
     this.joystick = new VirtualJoystick();
     this.ui = new GardenUI(() => {
       this.joystick.reset();
@@ -29,7 +39,7 @@ export class GardenScene extends Phaser.Scene {
       // Portrait stays usable; landscape gives a wider view without tiny UI.
       const shortestSide = Math.min(this.scale.width, this.scale.height);
       camera.setZoom(shortestSide < 500 ? 0.85 : 1);
-      camera.setBounds(0, 0, gardenSize.width, gardenSize.height);
+      camera.setBounds(0, 0, this.garden.map.widthInPixels, this.garden.map.heightInPixels);
     };
     resize();
     this.scale.on('resize', resize);
@@ -47,6 +57,14 @@ export class GardenScene extends Phaser.Scene {
 
   update(time: number): void {
     this.player.move(this.joystick.read(), time, this.ui.paused);
-    this.ui.setNearWell(Phaser.Math.Distance.Between(this.player.x, this.player.y, well.x + well.width / 2, well.y + well.height / 2) < 125);
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    const footX = body.center.x;
+    const footY = body.bottom;
+    this.ui.setNearWell(
+      footX >= this.oldWell.x
+      && footX <= this.oldWell.x + this.oldWell.width
+      && footY >= this.oldWell.y
+      && footY <= this.oldWell.y + this.oldWell.height,
+    );
   }
 }
