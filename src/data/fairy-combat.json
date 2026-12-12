@@ -1,0 +1,53 @@
+{
+  "mode": "formal",
+  "players": [
+    {"id":"traveller","name":"旅人","maxHp":64,"maxMp":18,"attack":12,"defense":4,"speed":8,"accuracy":100,"skillIds":["mirror","apple","kiss","wolf","bell","thorns","glass","thread","ember","prayer","name","rhyme"]}
+  ],
+  "enemies": [
+    {"id":"wanderer","name":"森林迷途者","maxHp":26,"maxMp":5,"attack":7,"defense":3,"speed":5,"skillIds":["wolf"],"actionPattern":[{"type":"attack"},{"type":"skill","skillId":"wolf"},{"type":"attack"}],"traits":["fairytale"]},
+    {"id":"puppet","name":"破碎木偶","maxHp":32,"maxMp":6,"attack":9,"defense":7,"speed":3,"skillIds":["mirror"],"traits":["iron"],"immunities":[],"actionPattern":[{"type":"defend"},{"type":"skill","skillId":"mirror"},{"type":"attack"}]},
+    {"id":"hare","name":"失眠兔子","maxHp":23,"maxMp":6,"attack":6,"defense":2,"speed":12,"skillIds":["glass"],"traits":["fairytale"],"immunities":["sleep"],"actionPattern":[{"type":"skill","skillId":"glass"},{"type":"attack"}],"accuracy":85},
+    {"id":"hound","name":"糖果猎犬","maxHp":28,"maxMp":8,"attack":8,"defense":3,"speed":7,"skillIds":["apple"],"traits":["fairytale"],"immunities":[],"actionPattern":[{"type":"skill","skillId":"apple"},{"type":"attack"},{"type":"attack"}]},
+    {"id":"shadow","name":"镜中影子","maxHp":29,"maxMp":6,"attack":8,"defense":3,"speed":6,"skillIds":["mirror"],"traits":["hidden","mirror"],"immunities":[],"actionPattern":[{"type":"defend"},{"type":"skill","skillId":"mirror"},{"type":"attack"}]},
+    {"id":"seamstress","name":"精英 · 缝声鸦","maxHp":40,"maxMp":15,"attack":10,"defense":4,"speed":9,"skillIds":["hush","hex"],"traits":["flying","counter"],"immunities":["fear"],"actionPattern":[{"type":"skill","skillId":"hush"},{"type":"defend"},{"type":"skill","skillId":"hex"},{"type":"attack"}]},
+    {"id":"wick","name":"Boss · 失灯裁缝","maxHp":24,"maxMp":18,"attack":10,"defense":4,"speed":6,"skillIds":["cinder","snuff"],"traits":["dark","fairytale"],"immunities":["freeze","sleep","fear"],"actionPattern":[{"type":"attack"},{"type":"skill","skillId":"cinder"},{"type":"defend"}]}
+  ],
+  "encounters": [
+    {"id":"forest-path","playerId":"traveller","enemyId":"wanderer"},
+    {"id":"puppet","playerId":"traveller","enemyId":"puppet"},
+    {"id":"hare","playerId":"traveller","enemyId":"hare"},
+    {"id":"hound","playerId":"traveller","enemyId":"hound"},
+    {"id":"shadow","playerId":"traveller","enemyId":"shadow"},
+    {"id":"seamstress","playerId":"traveller","enemyId":"seamstress"},
+    {"id":"wick","playerId":"traveller","enemyId":"wick"}
+  ],
+  "skills": [
+    {"id":"mirror","name":"破碎的镜像","mpCost":3,"target":"opponent","description":"镜片折光，击中对手。","power":4},
+    {"id":"apple","name":"红苹果的邀约","mpCost":4,"target":"opponent","description":"苹果裂开，造成伤害，65% 使对手中毒。","power":3,"statusId":"poison","chance":65},
+    {"id":"kiss","name":"睡美人的吻","mpCost":5,"target":"opponent","description":"梦光使对手沉睡，直接攻击将其唤醒。","statusId":"sleep"},
+    {"id":"wolf","name":"狼的低语","mpCost":4,"target":"opponent","description":"狼影扑向对手并施加恐惧。","power":2,"statusId":"fear"},
+    {"id":"bell","name":"十二点钟声","mpCost":4,"target":"opponent","description":"击伤对手，下一轮起降低速度。","power":2,"statusId":"slow"},
+    {"id":"thorns","name":"荆棘之墙","mpCost":3,"target":"self","description":"荆棘环绕自己，防御 +4 至下一轮结束。","armor":4},
+    {"id":"glass","name":"玻璃碎片","mpCost":2,"target":"opponent","description":"一闪即逝的低威力飞刃。","power":1},
+    {"id":"thread","name":"迷失的线团","mpCost":5,"target":"opponent","description":"命运线束住对手，跳过一次行动。","statusId":"freeze"},
+    {"id":"ember","name":"蜡烛的余温","mpCost":4,"target":"self","description":"为自己恢复 15 HP。","heal":15},
+    {"id":"prayer","name":"月下祷告","mpCost":3,"target":"self","description":"先支付 3 MP，再为自己恢复 7 MP。","mana":7},
+    {"id":"name","name":"被遗忘的名字","mpCost":4,"target":"opponent","description":"擦去名字，使敌人攻击降低 4。","statusId":"weak"},
+    {"id":"rhyme","name":"最后的童谣","mpCost":6,"target":"opponent","description":"用童谣的最后一节造成高额伤害。","power":11},
+    {"id":"hush","name":"缝住歌声","mpCost":3,"target":"opponent","statusId":"silence","description":"封住声音两个行动机会。"},
+    {"id":"hex","name":"哀悼针脚","mpCost":3,"target":"opponent","statusId":"curse","description":"诅咒使防御降低 3。"},
+    {"id":"cinder","name":"炭屑针","mpCost":3,"target":"opponent","statusId":"burn","description":"余烬在两次行动开始时灼烧。"},
+    {"id":"snuff","name":"剪灭星火","mpCost":4,"target":"opponent","power":8,"description":"暗幕阶段只可成功施放一次。火光阻止此技。"}
+  ],
+  "statuses": [
+    {"id":"poison","name":"中毒","duration":2,"tickDamage":3},
+    {"id":"fear","name":"恐惧","duration":2},
+    {"id":"freeze","name":"冻结","duration":1},
+    {"id":"sleep","name":"沉睡","duration":1},
+    {"id":"burn","name":"灼烧","duration":2,"tickDamage":4},
+    {"id":"weak","name":"虚弱","duration":2,"magnitude":4},
+    {"id":"slow","name":"迟缓","duration":2,"magnitude":6},
+    {"id":"silence","name":"沉默","duration":2},
+    {"id":"curse","name":"诅咒","duration":2,"magnitude":3}
+  ]
+}

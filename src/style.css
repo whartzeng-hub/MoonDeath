@@ -1,4 +1,44 @@
 :root { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: #c9d2c5; background: #0b1215; color-scheme: dark; font-synthesis: none; }
+.battle-ui { position: absolute; inset: 0; padding: 26px 5vw; background: linear-gradient(0deg, #071116ed 0%, transparent 54%, #07111699 100%); pointer-events: none; }
+.battle-header { display: flex; justify-content: space-between; align-items: center; }
+.battle-header h1 { font: 26px "Songti SC", SimSun, serif; letter-spacing: .25em; margin: 10px 0; }
+.battle-turn { color: #a9bca0; font-size: 13px; letter-spacing: .1em; }
+.fighter-card { position: absolute; top: 16%; width: min(30vw, 310px); text-align: center; }
+.player-card { left: 27%; transform: translateX(-50%); }
+.enemy-card { left: 73%; transform: translateX(-50%); }
+.fighter-card h2 { margin: 0; font: 19px "Songti SC", SimSun, serif; letter-spacing: .15em; }
+.fighter-card .hp-label { margin: 9px 0; color: #e0e5cd; font-size: 12px; }
+.hp-track { height: 6px; width: 100%; overflow: hidden; background: #23343a; }
+.hp-fill { display: block; height: 100%; background: #b7c697; transform-origin: left; transition: transform 280ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .hp-fill { transition: none; } }
+.status-list { min-height: 18px; color: #a6c4bd; font-size: 11px; margin: 10px 0 6px; }
+.fighter-uses { color: #80998c; font-size: 10px; margin: 0; }
+.battle-bottom { position: absolute; left: 7%; right: 7%; bottom: 5%; display: grid; grid-template-columns: 1.1fr 1fr; gap: 4vw; pointer-events: auto; }
+.battle-prompt { font-size: 13px; color: #ced6bb; margin-top: 0; }
+.basic-actions, .skill-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.skill-actions { max-height: 28vh; overflow-y: auto; overscroll-behavior: contain; padding: 3px; }
+#journey { border-block: 1px solid #899d764a; padding: 10px 0; }
+#journey select { color-scheme: dark; padding: 8px; max-width: 100%; }
+#journey button { margin: 6px; }
+.bag-heading { flex: 0 0 100%; font-size: 14px; color: #e7ce8c; }
+.battle-ui.dark-stage { box-shadow: inset 0 0 90px 12px #151023b3; }
+.battle-ui.match-lit { box-shadow: inset 0 0 85px 8px #d39b4833; }
+.match-lit .battle-header .eyebrow { color: #ffce89; }
+.battle-controls .start-button { flex: 1; min-width: 115px; padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; justify-content: center; align-items: start; font-size: 13px; letter-spacing: .05em; }
+.battle-controls button small { font-size: 10px; letter-spacing: 0; color: #99aea0; font-weight: normal; line-height: 1.5; }
+.battle-controls button:disabled { opacity: .45; }
+.battle-help { font-size: 10px; color: #6f8b7f; margin-bottom: 0; }
+.battle-journal { padding-left: 20px; border-left: 1px solid #9bb09133; min-width: 0; }
+.battle-journal > p { margin-top: 0; }
+.battle-log { height: 110px; overflow-y: auto; list-style: none; padding: 0; margin: 0; scrollbar-width: thin; font-size: 11px; line-height: 1.9; color: #95ab9d; }
+.battle-log li:last-child { color: #d2dcc1; }
+.battle-result { position: absolute; z-index: 2; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(380px, 90vw); padding: 30px; border: 1px solid #839773; background: #0d1c24f5; box-shadow: 0 20px 90px #0009; text-align: center; pointer-events: auto; }
+.battle-result h2 { font: 42px "Songti SC", SimSun, serif; letter-spacing: .2em; color: #d8dec3; margin: 25px 0; }
+.battle-result .final-hp { font-size: 12px; margin-bottom: 25px; }
+.battle-result button { margin: auto; }
+@media (max-width: 720px) { .battle-ui { padding: 18px 5vw; } .battle-header h1 { font-size: 20px; } .battle-turn { font-size: 10px; } .fighter-card { width: 38vw; top: 18%; } .battle-bottom { left: 5%; right: 5%; grid-template-columns: 1fr; gap: 15px; bottom: 3%; } .battle-journal { padding-left: 0; border-left: 0; } .battle-log { height: 68px; font-size: 10px; } .battle-controls .start-button { padding: 10px; min-width: 90px; font-size: 11px; } .fighter-uses { line-height: 1.5; } }
+@media (max-height: 540px) { .battle-ui { padding-top: 10px; } .battle-header h1 { font-size: 18px; margin: 4px 0; } .fighter-card { top: 17%; } .fighter-uses { display: none; } .fighter-card h2 { font-size: 15px; } .battle-bottom { bottom: 3%; } .battle-log { height: 70px; } .battle-controls .start-button { padding: 8px 10px; } .battle-help { display: none; } }
+@media (max-height: 540px) { .battle-ui .fighter-uses { display: block; margin: 2px 0; } }
 * { box-sizing: border-box; }
 html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 body { overscroll-behavior: none; }

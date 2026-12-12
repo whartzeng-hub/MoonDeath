@@ -3,6 +3,12 @@ import { Player } from '../character/Player';
 import { VirtualJoystick } from '../input/VirtualJoystick';
 import { GardenUI } from '../ui/GardenUI';
 import { createPlayerTexture } from '../world/garden';
+import combatData from '../data/combat.json';
+import fairyData from '../data/fairy-combat.json';
+import type { Journey } from '../combat/types';
+import { collectSupplies } from '../combat/items';
+import { parseCombatConfig } from '../combat/config';
+import { createBattle } from '../combat/battle';
 import {
   createTiledGarden,
   type GardenExit,
@@ -17,6 +23,10 @@ export class GardenScene extends Phaser.Scene {
   private garden!: TiledGarden;
   private activeInteraction: GardenInteraction | undefined;
   private activeExit: GardenExit | undefined;
+  private inBattle = false;
+  private collected = false;
+  private readonly formal = parseCombatConfig(fairyData);
+  private journey: Journey = { hp: this.formal.players[0].maxHp, mp: this.formal.players[0].maxMp! };
 
   constructor() { super('Garden'); }
 
@@ -26,6 +36,7 @@ export class GardenScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.inBattle = false;
     this.garden = createTiledGarden(this);
     createPlayerTexture(this);
     this.player = new Player(this, this.garden.spawn.x, this.garden.spawn.y);
@@ -39,8 +50,21 @@ export class GardenScene extends Phaser.Scene {
       },
       () => this.scene.start('Title'),
       (interaction) => this.handleInteraction(interaction),
+      (id) => this.startBattle(id),
+      () => {
+        this.journey.hp = this.formal.players[0].maxHp;
+        this.journey.mp = this.formal.players[0].maxMp!;
+        this.refreshJournal();
+      },
+      () => {
+        if (this.collected) return;
+        this.journey.bag = collectSupplies(this.journey.bag ?? {});
+        this.collected = true;
+        this.refreshJournal();
+      },
     );
 
+    this.refreshJournal();
     const camera = this.cameras.main;
     const resize = () => {
       // Portrait stays usable; landscape gives a wider view without tiny UI.
@@ -59,12 +83,58 @@ export class GardenScene extends Phaser.Scene {
     camera.centerOn(this.player.x, this.player.y);
     camera.fadeIn(450, 11, 18, 21);
 
+    const resume = () => {
+      this.inBattle = false;
+      this.input.keyboard!.resetKeys();
+      this.input.keyboard!.enabled = true;
+      this.input.enabled = true;
+      this.physics.resume();
+      this.joystick = new VirtualJoystick();
+      this.ui.resume();
+      this.refreshJournal();
+    };
+    this.events.on(Phaser.Scenes.Events.WAKE, resume);
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', resize);
+      this.events.off(Phaser.Scenes.Events.WAKE, resume);
       this.joystick.destroy();
       this.ui.destroy();
       this.input.keyboard!.removeAllKeys(true);
     });
+  }
+
+  private refreshJournal(): void {
+    const hero = this.formal.players[0];
+    const names = this.formal.encounters.map((entry) => ({ id: entry.id, name: this.formal.enemies.find((e) => e.id === entry.enemyId)!.name }));
+    this.ui.setJourney(`HP ${this.journey.hp}/${hero.maxHp} · MP ${this.journey.mp}/${hero.maxMp} · 火柴 ${this.journey.bag?.match ?? 0} · 烛火 ${this.journey.bag?.candle ?? 0}`, names, this.journey.hp > 0, this.collected);
+  }
+
+  private startBattle(id?: string): void {
+    if (this.inBattle) return;
+    let battleState: ReturnType<typeof createBattle>;
+    try {
+      battleState = id ? createBattle(this.formal, id, this.journey) : createBattle(parseCombatConfig(combatData), 'garden-practice');
+    } catch (error) {
+      this.ui.showExit(`演练无法开启：${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
+    this.inBattle = true;
+    this.ui.suspend();
+    this.joystick.destroy();
+    this.input.keyboard!.resetKeys();
+    this.player.move({ x: 0, y: 0 }, this.time.now, true);
+    this.physics.pause();
+    this.input.keyboard!.enabled = false;
+    this.input.enabled = false;
+    this.scene.launch('Battle', { battleState, onEnd: (state: typeof battleState) => {
+      if (id) {
+        this.journey.hp = state.combatants.player.hp;
+        this.journey.mp = state.combatants.player.mp;
+        this.journey.bag = { ...state.bag };
+      }
+    } });
+    this.scene.sleep();
   }
 
   update(time: number): void {

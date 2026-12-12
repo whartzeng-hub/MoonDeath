@@ -39,8 +39,11 @@
         <p class="eyebrow">TRAVELLER’S NOTES</p><h2 id="journal-title">旅人手记</h2>
         <p>沿主路或西侧小径探索。靠近人物、旧井或石碑时，按 E 查看临时反馈。</p>
         <dl><dt>电脑</dt><dd>WASD / 方向键移动，E 交互，Esc 打开或关闭手记。</dd><dt>手机</dt><dd>拖动左下摇杆移动，靠近交互对象后点右下按钮。横屏视野更开阔，也支持竖屏。</dd></dl>
-        <p class="journal-footnote">月光花园探索关卡 · 角色与环境为程序占位图形。</p>
-        <div class="journal-actions"><button id="close-journal" class="start-button" type="button">继续旅途</button><button id="return-title" class="text-button" type="button">返回标题</button></div>
+        <section id="journey" hidden><h3>月下旅程</h3><p id="journey-resources"></p><label>遭遇 <select id="encounter-choice"></select></label>
+          <button id="enter-encounter" class="start-button" type="button">迎战</button>
+          <button id="garden-rest" class="text-button" type="button">花园休息</button>
+          <button id="collect-supplies" class="text-button" type="button">领取旅人包裹</button></section>
+        <div class="journal-actions"><button id="close-journal" class="start-button" type="button">继续旅途</button><button id="start-battle" class="start-button" type="button" hidden>战斗演练</button><button id="return-title" class="text-button" type="button">返回标题</button></div>
       </dialog>
       <dialog id="conversation" class="conversation" aria-labelledby="conversation-title">
         <p class="eyebrow">A QUIET ENCOUNTER</p>

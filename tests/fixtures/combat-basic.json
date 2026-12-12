@@ -1,0 +1,10 @@
+{
+  "players": [
+    { "id": "traveler", "name": "旅人", "maxHp": 24, "attack": 8, "defense": 3, "speed": 5, "skillIds": [] }
+  ],
+  "enemies": [
+    { "id": "garden-shadow", "name": "庭园暗影", "maxHp": 18, "attack": 7, "defense": 4, "speed": 4, "skillIds": [], "actionPattern": [{ "type": "attack" }] }
+  ],
+  "skills": [], "statuses": [],
+  "encounters": [{ "id": "garden-practice", "playerId": "traveler", "enemyId": "garden-shadow" }]
+}

@@ -1,0 +1,21 @@
+{
+  "players": [
+    { "id": "traveler", "name": "旅人", "maxHp": 24, "attack": 8, "defense": 3, "speed": 5, "skillIds": ["poison", "fear", "freeze"] }
+  ],
+  "enemies": [
+    { "id": "garden-shadow", "name": "庭园暗影", "maxHp": 18, "attack": 7, "defense": 4, "speed": 4, "skillIds": ["poison"], "actionPattern": [{ "type": "skill", "skillId": "poison" }, { "type": "attack" }, { "type": "attack" }] }
+  ],
+  "skills": [
+    { "id": "poison", "name": "施毒", "maxUses": 1, "statusId": "poison" },
+    { "id": "fear", "name": "恐惧", "maxUses": 1, "statusId": "fear" },
+    { "id": "freeze", "name": "冻结", "maxUses": 1, "statusId": "freeze" }
+  ],
+  "statuses": [
+    { "id": "poison", "name": "中毒", "duration": 2, "tickDamage": 3 },
+    { "id": "fear", "name": "恐惧", "duration": 2 },
+    { "id": "freeze", "name": "冻结", "duration": 1 }
+  ],
+  "encounters": [
+    { "id": "garden-practice", "playerId": "traveler", "enemyId": "garden-shadow" }
+  ]
+}

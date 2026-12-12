@@ -18,6 +18,7 @@ export class TitleScene extends Phaser.Scene {
     const dialog = document.querySelector<HTMLDialogElement>('#journal')!;
     document.querySelector<HTMLElement>('#title-screen')!.hidden = false;
     document.querySelector<HTMLElement>('#return-title')!.hidden = true;
+    document.querySelector<HTMLElement>('#start-battle')!.hidden = true;
     document.querySelector('#start-game')!.addEventListener('click', () => this.scene.start('Garden'), options);
     document.querySelector('#show-controls')!.addEventListener('click', () => dialog.showModal(), options);
     document.querySelector('#close-journal')!.addEventListener('click', () => dialog.close(), options);

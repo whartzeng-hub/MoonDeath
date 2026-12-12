@@ -3,7 +3,8 @@ import type { GardenInteraction } from '../world/tiledGarden';
 
 /** DOM controls for the garden. World objects stay in Phaser, readable copy stays here. */
 export class GardenUI {
-  private readonly abort = new AbortController();
+  private abort = new AbortController();
+  private suspended = false;
   private readonly journal = document.querySelector<HTMLDialogElement>('#journal')!;
   private readonly conversation = document.querySelector<HTMLDialogElement>('#conversation')!;
   private readonly conversationTitle = document.querySelector<HTMLElement>('#conversation-title')!;
@@ -17,16 +18,28 @@ export class GardenUI {
 
   constructor(
     private readonly resetInput: () => void,
-    returnToTitle: () => void,
+    private readonly returnToTitle: () => void,
     private readonly onInteract: (interaction: GardenInteraction) => void,
+    private readonly onBattle: (id?: string) => void,
+    private readonly rest: () => void,
+    private readonly collect: () => void,
   ) {
     document.querySelector<HTMLElement>('#title-screen')!.hidden = true;
     document.querySelector<HTMLElement>('#hud')!.hidden = false;
     document.querySelector<HTMLElement>('#return-title')!.hidden = false;
+    document.querySelector<HTMLElement>('#start-battle')!.hidden = false;
+    this.bindEvents();
+  }
+
+  private bindEvents(): void {
     const options = { signal: this.abort.signal };
     document.querySelector('#open-menu')!.addEventListener('click', () => this.openJournal(), options);
     document.querySelector('#close-journal')!.addEventListener('click', () => this.journal.close(), options);
-    document.querySelector('#return-title')!.addEventListener('click', returnToTitle, options);
+    document.querySelector('#return-title')!.addEventListener('click', this.returnToTitle, options);
+    document.querySelector('#start-battle')!.addEventListener('click', () => this.onBattle(), options);
+    document.querySelector('#enter-encounter')!.addEventListener('click', () => this.onBattle(document.querySelector<HTMLSelectElement>('#encounter-choice')!.value), options);
+    document.querySelector('#garden-rest')!.addEventListener('click', this.rest, options);
+    document.querySelector('#collect-supplies')!.addEventListener('click', this.collect, options);
     document.querySelector('#close-conversation')!.addEventListener('click', () => this.conversation.close(), options);
     this.interactButton.addEventListener('click', () => this.interact(), options);
     document.addEventListener('keydown', (event) => {
@@ -44,7 +57,40 @@ export class GardenUI {
     this.conversation.addEventListener('close', () => { this.resetInput(); this.updatePrompt(); }, options);
   }
 
-  get paused(): boolean { return this.journal.open || this.conversation.open; }
+  setJourney(resources: string, encounters: { id: string; name: string }[], canFight: boolean, collected: boolean): void {
+    const supplies = document.querySelector<HTMLButtonElement>('#collect-supplies')!;
+    supplies.disabled = collected;
+    supplies.textContent = collected ? '包裹已领取' : '领取旅人包裹';
+    document.querySelector<HTMLElement>('#journey')!.hidden = false;
+    document.querySelector('#journey-resources')!.textContent = resources;
+    const select = document.querySelector<HTMLSelectElement>('#encounter-choice')!;
+    if (!select.length) select.replaceChildren(...encounters.map((entry) => new Option(entry.name, entry.id)));
+    document.querySelector<HTMLButtonElement>('#enter-encounter')!.disabled = !canFight;
+  }
+
+  get paused(): boolean { return this.suspended || this.journal.open || this.conversation.open; }
+
+  suspend(): void {
+    this.suspended = true;
+    this.abort.abort();
+    this.journal.close();
+    this.conversation.close();
+    clearTimeout(this.toastTimer);
+    this.toast.hidden = true;
+    this.prompt.hidden = true;
+    document.querySelector<HTMLElement>('#hud')!.hidden = true;
+  }
+
+  resume(): void {
+    if (!this.suspended) return;
+    this.suspended = false;
+    this.abort = new AbortController();
+    this.bindEvents();
+    this.resetInput();
+    document.querySelector<HTMLElement>('#hud')!.hidden = false;
+    this.updatePrompt();
+    document.querySelector<HTMLButtonElement>('#open-menu')!.focus();
+  }
 
   setInteraction(interaction: GardenInteraction | undefined): void {
     this.currentInteraction = interaction;
@@ -102,6 +148,7 @@ export class GardenUI {
   }
 
   destroy(): void {
+    document.querySelector<HTMLElement>('#journey')!.hidden = true;
     this.abort.abort();
     this.journal.close();
     this.conversation.close();

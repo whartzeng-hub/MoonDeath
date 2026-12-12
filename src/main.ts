@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene';
 import { GardenScene } from './scenes/GardenScene';
+import { BattleScene } from './scenes/BattleScene';
 import './style.css';
 
 // Make startup/runtime failures visible instead of leaving a blank canvas.
@@ -22,7 +23,7 @@ const game = new Phaser.Game({
     default: 'arcade',
     arcade: { gravity: { x: 0, y: 0 }, debug: false },
   },
-  scene: [TitleScene, GardenScene],
+  scene: [TitleScene, GardenScene, BattleScene],
 });
 
 if (import.meta.hot) import.meta.hot.dispose(() => {
