@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { Player } from '../character/Player';
 import { VirtualJoystick } from '../input/VirtualJoystick';
 import { GardenUI } from '../ui/GardenUI';
-import { createPlayerTexture } from '../world/garden';
+import { playerArt } from '../data/actors';
 import combatData from '../data/combat.json';
 import fairyData from '../data/fairy-combat.json';
 import type { Journey } from '../combat/types';
@@ -10,7 +10,7 @@ import { collectSupplies } from '../combat/items';
 import { parseCombatConfig } from '../combat/config';
 import { createBattle } from '../combat/battle';
 import { writeSave, type GardenSave } from '../save';
-import { gardenMap } from '../data/map-assets';
+import { chapterMap, regions } from '../data/map-assets';
 import { gardenInteractionCopy } from '../data/garden-interactions';
 import {
   createTiledMap,
@@ -35,8 +35,17 @@ export class GardenScene extends Phaser.Scene {
 
   constructor() { super('Garden'); }
 
+  private chapter = 0;
+
+  init(data: {save?: GardenSave}): void {
+    this.chapter = data.save?.chapter ?? 0;
+  }
+
   preload(): void {
-    preloadTiledMap(this, gardenMap);
+    preloadTiledMap(this, chapterMap(this.chapter));
+    if (!this.textures.exists(playerArt.key)) {
+      this.load.spritesheet(playerArt.key, import.meta.env.BASE_URL + playerArt.file, playerArt);
+    }
   }
 
   create(data?: { save?: GardenSave }): void {
@@ -47,8 +56,10 @@ export class GardenScene extends Phaser.Scene {
     this.journey = data?.save?.journey ?? { hp: hero.maxHp, mp: hero.maxMp! };
     this.collected = data?.save?.collected ?? false;
     this.observations = new Set(data?.save?.observations);
-    this.garden = createTiledMap(this, gardenMap);
-    createPlayerTexture(this);
+    this.garden = createTiledMap(this, chapterMap(this.chapter));
+    document.querySelector('.location h2')!.textContent = regions[this.chapter][1];
+    document.querySelector('.location .eyebrow')!.textContent = regions[this.chapter][2];
+
     const savedPosition = data?.save?.position;
     const position = savedPosition && this.physics.world.bounds.contains(savedPosition.x, savedPosition.y)
       ? savedPosition : this.garden.spawn;
@@ -77,6 +88,7 @@ export class GardenScene extends Phaser.Scene {
       },
       () => writeSave({
         version: 1,
+        chapter: this.chapter,
         journey: this.journey,
         collected: this.collected,
         observations: [...this.observations],
@@ -191,7 +203,11 @@ export class GardenScene extends Phaser.Scene {
     if (exit.kind === 'entry') {
       this.ui.showExit('南侧入口：你回到了月光花园。');
     } else {
-      this.ui.showExit('北侧出口：前方区域尚未开放。');
+      if (exit.destination !== regions[this.chapter + 1]?.[0]) return;
+      this.scene.restart({save: {
+        version: 1, chapter: this.chapter + 1, journey: this.journey,
+        observations: [...this.observations], collected: this.collected,
+      }});
     }
   }
 }

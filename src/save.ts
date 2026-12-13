@@ -2,6 +2,7 @@ import type { Journey } from './combat/types';
 
 export interface GardenSave {
   version: 1;
+  chapter?: number;
   journey: Journey;
   collected: boolean;
   observations?: string[];
@@ -15,6 +16,7 @@ export function parseSave(raw: string | null): GardenSave | undefined {
   try {
     const save = JSON.parse(raw) as GardenSave | null;
     if (save?.version !== 1 || typeof save.collected !== 'boolean') return;
+    if (save.chapter !== undefined && (!isCount(save.chapter) || save.chapter > 7)) return;
     const { journey, position } = save;
     if (!journey || !position || !isCount(journey.hp) || !isCount(journey.mp)) return;
     if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) return;

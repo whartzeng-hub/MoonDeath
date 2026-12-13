@@ -13,7 +13,8 @@ const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#0b1215',
-  antialias: true,
+  antialias: false,
+  pixelArt: true,
   scale: {
     mode: Phaser.Scale.RESIZE,
     width: window.innerWidth,

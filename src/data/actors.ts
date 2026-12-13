@@ -1,0 +1,14 @@
+export const playerArt = {
+  key: 'walker', file: 'assets/actors/traveller.png', frameWidth: 24, frameHeight: 32,
+  origin: [0.5, 0.9375], scale: 2, frameTime: 135,
+  rows: { down: 0, left: 1, right: 2, up: 3 }, walk: [0, 1, 2, 1], idle: 1,
+};
+export const characters: Record<string, string> = {
+  traveller: '旅人', girl: '卖火柴的小女孩', pigs: '三姐妹', jingwei: '精卫', greed: '贪婪的裂口女',
+  mermaid: '美人鱼', hunter: '猎人', red: '小红帽', alice: '爱丽丝', faceless: '无面镜像',
+  kane: '凯恩', wolf: '大灰狼', guardian: '雪中的祖母', winter: '冬夜',
+};
+export const actorArt = Object.fromEntries(Object.keys(characters).map(id => [id, {
+  sprite: 'assets/actors/' + id + '.png', origin: [0.5, 0.9375], scale: 2,
+  portrait: 'assets/' + (['guardian','winter'].includes(id) ? 'battle/' : 'portraits/') + id + '.png',
+}]));
