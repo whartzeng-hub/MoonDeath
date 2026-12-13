@@ -11,6 +11,7 @@ import { parseCombatConfig } from '../combat/config';
 import { createBattle } from '../combat/battle';
 import { writeSave, type GardenSave } from '../save';
 import { gardenMap } from '../data/map-assets';
+import { gardenInteractionCopy } from '../data/garden-interactions';
 import {
   createTiledMap,
   preloadTiledMap,
@@ -28,6 +29,7 @@ export class GardenScene extends Phaser.Scene {
   private activeExit: GardenExit | undefined;
   private inBattle = false;
   private collected = false;
+  private observations = new Set<string>();
   private readonly formal = parseCombatConfig(fairyData);
   private journey: Journey = { hp: this.formal.players[0].maxHp, mp: this.formal.players[0].maxMp! };
 
@@ -44,6 +46,7 @@ export class GardenScene extends Phaser.Scene {
     const hero = this.formal.players[0];
     this.journey = data?.save?.journey ?? { hp: hero.maxHp, mp: hero.maxMp! };
     this.collected = data?.save?.collected ?? false;
+    this.observations = new Set(data?.save?.observations);
     this.garden = createTiledMap(this, gardenMap);
     createPlayerTexture(this);
     const savedPosition = data?.save?.position;
@@ -76,6 +79,7 @@ export class GardenScene extends Phaser.Scene {
         version: 1,
         journey: this.journey,
         collected: this.collected,
+        observations: [...this.observations],
         position: { x: this.player.x, y: this.player.y },
       }),
     );
@@ -124,6 +128,7 @@ export class GardenScene extends Phaser.Scene {
     const hero = this.formal.players[0];
     const names = this.formal.encounters.map((entry) => ({ id: entry.id, name: this.formal.enemies.find((e) => e.id === entry.enemyId)!.name }));
     this.ui.setJourney(`HP ${this.journey.hp}/${hero.maxHp} · MP ${this.journey.mp}/${hero.maxMp} · 火柴 ${this.journey.bag?.match ?? 0} · 烛火 ${this.journey.bag?.candle ?? 0}`, names, this.journey.hp > 0, this.collected);
+    this.ui.setCognition(this.observations.size);
   }
 
   private startBattle(id?: string): void {
@@ -171,6 +176,10 @@ export class GardenScene extends Phaser.Scene {
   }
 
   private handleInteraction(interaction: GardenInteraction): void {
+    if (gardenInteractionCopy[interaction.dataId]?.observation) {
+      this.observations.add(interaction.dataId);
+      this.ui.setCognition(this.observations.size);
+    }
     if (interaction.kind === 'npc') {
       this.ui.showNpcDialog(interaction.dataId);
       return;

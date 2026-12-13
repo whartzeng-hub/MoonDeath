@@ -4,6 +4,7 @@ export interface GardenSave {
   version: 1;
   journey: Journey;
   collected: boolean;
+  observations?: string[];
   position: { x: number; y: number };
 }
 
@@ -17,6 +18,8 @@ export function parseSave(raw: string | null): GardenSave | undefined {
     const { journey, position } = save;
     if (!journey || !position || !isCount(journey.hp) || !isCount(journey.mp)) return;
     if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) return;
+    if (save.observations !== undefined && (!Array.isArray(save.observations)
+      || !save.observations.every((id) => typeof id === 'string'))) return;
     const { bag } = journey;
     if (bag !== undefined && (!bag || typeof bag !== 'object' || Array.isArray(bag)
       || !Object.values(bag).every(isCount))) return;

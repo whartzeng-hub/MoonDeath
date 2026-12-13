@@ -76,6 +76,10 @@ export class GardenUI {
 
   get paused(): boolean { return this.suspended || this.journal.open || this.conversation.open; }
 
+  setCognition(value: number): void {
+    document.querySelector<HTMLElement>('#cognition')!.textContent = `认知 ${value}`;
+  }
+
   suspend(): void {
     this.suspended = true;
     this.abort.abort();
