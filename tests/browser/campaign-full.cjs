@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const url = process.env.MOONDEATH_TEST_URL || 'http://127.0.0.1:4173';
 const channel = process.env.MOONDEATH_CHANNEL || 'chrome';
+const explore = process.env.MOONDEATH_EXPLORE === '1';
 const artifacts = process.env.MOONDEATH_ARTIFACT_DIR;
 const regions = ['月光花园','冬夜小镇','狼之森林','精卫之海','沉没王国','赤色森林','镜中世界','死亡'];
 const bosses = ['guardian','winter','wolf','greed','mermaid','hunter','faceless','kane'];
@@ -11,7 +12,7 @@ const trials = {straw:['left','right'],wood:['middle','left','right'],brick:['up
 
 async function run() {
   const browser = await chromium.launch({channel,headless:true,args:['--enable-unsafe-swiftshader']});
-  const page = await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'});
+  const page = await browser.newPage({viewport:{width:1280,height:800},reducedMotion:process.env.MOONDEATH_MOTION==='1'?'no-preference':'reduce'});
   const errors = [], lines = [], wins = [];
   const el = s=>page.locator(s);
   const click = s=>el(s).click();
@@ -30,7 +31,7 @@ async function run() {
       if (text.includes('我可以牵一下')) await shot('girl');
       const answers = el('#answers button');
       if (await answers.count()>1) {
-        const choice = answers.filter({hasText:/邀请三姐妹同行|一起去看看|把地图留给她|留住雪夜的记忆/});
+        const choice = answers.filter({hasText:explore ? /留下钥匙|一起去看看|问问镜中的他/ : /邀请三姐妹同行|把地图留给她|留住雪夜的记忆/});
         await choice.first().click();
       } else await answers.first().click();
     }
@@ -75,6 +76,22 @@ async function run() {
   }
   async function event(id) {
     console.log(id, await el('#vitals').textContent());
+    if (explore && ['fence','greed','bakery'].includes(id)) {
+      const extra = {fence:'ribbon',greed:'stones',bakery:'foe'}[id];
+      await click('#open-menu');
+      await click('#field-notes');
+      await click('[data-destination="'+extra+'"]');
+      await el('#interaction-prompt[data-event="'+extra+'"]:visible').waitFor();
+      await page.keyboard.press('e');
+      await el('#conversation[open]').waitFor();
+      await dialogue();
+      if(extra==='foe') {
+        await fight('puppet');
+        await click('#open-menu');
+        await click('#garden-rest');
+        await click('#close-journal');
+      }
+    }
     if (id==='winter') {
       await click('#open-menu');
       await click('#garden-rest');
@@ -106,6 +123,23 @@ async function run() {
       await dialogue();
       await shot(n);
       if(n>=2) assert.match(await el('#vitals').textContent(),/火柴 Ⅰ/);
+      if(explore && n===2) {
+        await click('#open-menu');
+        await click('#inventory');
+        await click('[data-equip="twig"]');
+        await click('[data-equip="frost"]');
+        await click('#back-journal');
+        assert.match(await el('#loadout').innerText(),/霜晶杖/);
+        await click('#save-game');
+        assert.match(await el('#save-status').innerText(),/已保存/);
+        await click('#close-journal');
+      }
+      if(explore && n===4) {
+        await page.reload();
+        await el('#resume-auto').filter({hasText:name}).click();
+        await el('#objective[data-goal="letter"]').waitFor();
+        assert.match(await el('#vitals').textContent(),/火柴 Ⅰ/);
+      }
       if(n===7) assert.doesNotMatch(lines.join(''),/癌症|化疗/);
       for (let i=0;i<10;i++) {
         const id = await el('#objective').getAttribute('data-goal');
@@ -117,13 +151,25 @@ async function run() {
     await el('#ending:visible').waitFor();
     assert.match(lines.join(''),/癌症已经治愈/);
     assert.match(await el('#ending').innerText(),/归途/);
-    assert.deepEqual(wins,bosses);
+    assert.deepEqual(wins,explore ? ['puppet',...bosses] : bosses);
+    if (explore) assert.match(await el('#afterword').innerText(),/小红帽/);
+    await page.waitForLoadState('networkidle');
     await shot('end');
     await click('#end-home');
     await el('#resume-auto').filter({hasText:'结局'}).click();
     await el('#ending:visible').waitFor();
     assert.deepEqual(errors,[]);
     console.log('COMPLETED', lines.length, wins.join(' '),await el('#ending').innerText());
+    if (explore) {
+      await click('#end-home');
+      await el('#continue-game').filter({hasText:'狼之森林'}).click();
+      await el('#objective[data-goal="straw"]').waitFor();
+      await click('#open-menu');
+      assert.match(await el('#keys').innerText(),/最后一根火柴 · 未点燃/);
+      assert.match(await el('#loadout').innerText(),/霜晶杖/);
+      console.log('Manual slot survived, chapter 2 and equipment restored.');
+    }
+    assert.deepEqual(errors,[]);
   } catch (error) {
     await shot('error');
     console.log(errors,await page.locator('body').innerText());

@@ -1,7 +1,9 @@
+import { imageUrl } from '../data/media';
 import Phaser from 'phaser';
 import { autoKey, readSave } from '../save';
 import { regions } from '../data/map-assets';
 import { settingsPage } from '../ui/GardenUI';
+import { illustrations } from '../data/actors';
 import { playScore } from '../audio';
 
 export class TitleScene extends Phaser.Scene {
@@ -9,7 +11,7 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     // Built stylesheets live under assets/, unlike the entry document.
-    const cover = new URL(import.meta.env.BASE_URL + 'assets/title.png', document.baseURI);
+    const cover = new URL(imageUrl(illustrations.cover), document.baseURI);
     document.documentElement.style.setProperty('--cover', `url("${cover.href}")`);
     const abort = new AbortController();
     const options = { signal: abort.signal };

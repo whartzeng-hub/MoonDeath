@@ -1,9 +1,10 @@
+import { imageUrl } from '../data/media';
 import { settings, updateSettings, chime } from '../audio';
-import { actorArt, characters } from '../data/actors';
+import { actorArt, characters, illustrations, iconFile } from '../data/actors';
 import { items } from '../combat/items';
-import { eventFor, type Line } from '../data/tales';
+import { eventFor, tales, type Line } from '../data/tales';
 import { regions } from '../data/map-assets';
-import { done, gear, goal, statsFor, useSupply, type Progress } from '../story/progress';
+import { available, done, gear, goal, statsFor, useSupply, type Progress } from '../story/progress';
 import { writeSave } from '../save';
 import '../journey.css';
 
@@ -38,7 +39,7 @@ export function settingsPage(dialog: HTMLDialogElement, back = () => dialog.clos
 
 function icon(id: string, label: string) {
   const img = new Image(32,32);
-  img.src = import.meta.env.BASE_URL + 'assets/icons/' + id + '.png';
+  img.src = imageUrl(iconFile(id));
   img.alt = '';
   const row = document.createElement('span');
   row.className = 'inventory-line';
@@ -51,6 +52,7 @@ export class GardenUI {
   private readonly journal = byId('journal') as HTMLDialogElement;
   private readonly box = byId('conversation') as HTMLDialogElement;
   private hideTimer?: number;
+  private destination?: string;
   private readonly run: Progress;
   private readonly actions: {
     interact:()=>void; walk:(id?:string)=>void; pause:()=>void; home:()=>void;
@@ -71,7 +73,11 @@ export class GardenUI {
       byId(id).addEventListener('click', actions.interact,opts);
     }
     this.box.addEventListener('cancel', e => e.preventDefault(),opts);
-    this.journal.addEventListener('close', actions.pause,opts);
+    this.journal.addEventListener('close', () => {
+      actions.pause();
+      if (this.destination) actions.walk(this.destination);
+      this.destination = undefined;
+    },opts);
     document.addEventListener('keydown', e => {
       if (e.repeat || byId('hud').hidden || document.querySelector('#house-trial[open]')) return;
       if (this.box.open) {
@@ -97,7 +103,7 @@ export class GardenUI {
     const next = goal(r);
     const nextRegion = regions[r.chapter+1];
     byId('objective').textContent = next ? '✦  ' + eventFor(r.chapter,next).title :
-      (nextRegion ? '✦  前往' + nextRegion[1] : '长夜尽头');
+      (nextRegion ? '✦  前往' + nextRegion[1] + '  ·  单程' : '长夜尽头');
     byId('objective').dataset.goal = next ?? 'exit';
     let matches = '';
     if (r.allies.includes('girl')) {
@@ -132,7 +138,7 @@ export class GardenUI {
     for (const [index,line] of lines.entries()) {
       const [person,words] = typeof line === 'string' ? ['',line] : line;
       art.hidden = !person;
-      if (person) art.src = import.meta.env.BASE_URL + actorArt[person].portrait;
+      if (person) art.src = imageUrl(actorArt[person].portrait);
       byId('speaker').textContent = characters[person] ?? regions[this.run.chapter][1];
       byId('words').textContent = words;
       const options = index === lines.length-1 ? labels : [];
@@ -172,6 +178,7 @@ export class GardenUI {
     menu.append(
       button('继续旅途',()=>this.journal.close(),'close-journal'),
       button('背包与装备',()=>this.inventory(),'inventory'),
+      button('见闻与支路',()=>this.notes(),'field-notes'),
       button('原地休整',()=>{ this.actions.rest(); this.overview(); byId('save-status').textContent='HP 与 MP 已恢复。'; },'garden-rest'),
       button('保存进度',()=>{
         this.actions.capture();
@@ -183,6 +190,31 @@ export class GardenUI {
       button('返回标题',this.actions.home,'return-title'),
     );
     if (r.chapter === 0) menu.append(button('战斗演练',()=>{ this.journal.close(); this.actions.practice(); },'start-battle'));
+  }
+
+  private notes() {
+    const r = this.run;
+    const tale = tales[r.chapter];
+    const next = goal(r);
+    this.journal.innerHTML = '<h2>见闻与支路</h2><p id="insight"></p><div class="field-list"></div><p>支路可点击寻路。跨过出口后无法折返，离开前可另存进度。</p>';
+    const hint = tale.clue;
+    byId('insight').textContent = '认知 ' + r.observations.length + '　' +
+      (hint && hint[0] <= r.observations.length ? hint[1] : '继续调查，记起更多线索。');
+    const list = this.journal.querySelector('.field-list')!;
+    for (const id of [...Object.keys(tale.events), ...(tale.monster ? ['foe'] : [])]) {
+      const known = done(r,id);
+      const main = tale.path.includes(id);
+      if (!known && ((main && id !== next) || ['drift','reflection'].includes(id) || !available(r,id))) continue;
+      const prefix = known ? '✓' : main ? '✦' : id==='foe' ? '⚔' : '◇';
+      const row = button(prefix + '　' + eventFor(r.chapter,id).title, () => {
+        this.destination = id;
+        this.journal.close();
+      });
+      row.disabled = known;
+      row.dataset.destination = id;
+      list.append(row);
+    }
+    this.journal.append(button('返回手记',()=>this.overview(),'back-journal'));
   }
 
   private inventory() {
@@ -218,14 +250,21 @@ export class GardenUI {
   end() {
     byId('hud').hidden = true;
     const end = byId('ending');
+    const art = new URL(imageUrl(illustrations.ending), document.baseURI);
+    end.style.setProperty('--dawn', 'url("' + art.href + '")');
     end.hidden = false;
-    end.innerHTML = '<div><p>MoonDeath</p><h2>归途</h2><p>这一次，海很安静。</p><p id="afterword"></p></div>';
+    end.innerHTML = '<div><p>MoonDeath</p><h2>归途</h2><p>这一次，海很安静。</p><p id="afterword"></p><p id="epilogue"></p></div>';
     const parts = [done(this.run,'pigs-together') ? '三姐妹把一路的见闻写在了新门上。' : '林子里，通向三座房屋的桥已经修好。'];
     if (done(this.run,'red-together')) parts.push('小红帽第一次走在了队伍的最前面。');
     else if (done(this.run,'red-home')) parts.push('赤色森林里，有一扇从里面打开的门。');
     else parts.push('一张被翻了面的地图，添上了许多新路。');
+    if (done(this.run,'ask')) parts.push('镜子那一边，另一个你也走到了海边。');
+    else parts.push('你记得冬夜里，一只小小的手曾经牵过你。');
     byId('afterword').textContent = parts.join('');
+    byId('epilogue').textContent = '全八章  ·  认知 ' + this.run.observations.length + '  ·  暗道 ' +
+      ['reflection','drift'].filter(id=>done(this.run,id)).length + ' / 2';
     end.firstElementChild!.append(button('返回标题',this.actions.home,'end-home'));
+    byId('end-home').focus({preventScroll:true});
   }
 
   destroy() {

@@ -1,3 +1,4 @@
+import { imageUrl } from '../data/media';
 import Phaser from 'phaser';
 import { advanceBattle, submitAction } from '../combat/battle';
 import type { BattleCommand, BattleState } from '../combat/types';
@@ -23,7 +24,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.battle.encounterId === 'kane') ids.push('girl');
     for (const id of ids) {
       const art = combatArt(id);
-      if (!this.textures.exists(art.key)) this.load.image(art.key, import.meta.env.BASE_URL + art.file);
+      if (!this.textures.exists(art.key)) this.load.image(art.key, imageUrl(art.file));
     }
   }
 

@@ -1,3 +1,4 @@
+import { imageUrl } from '../data/media';
 import Phaser from 'phaser';
 import { Player } from '../character/Player';
 import { VirtualJoystick } from '../input/VirtualJoystick';
@@ -46,10 +47,10 @@ export class GardenScene extends Phaser.Scene {
   preload() {
     preloadTiledMap(this,chapterMap(this.run.chapter));
     if (!this.textures.exists(playerArt.key)) {
-      this.load.spritesheet(playerArt.key,import.meta.env.BASE_URL + playerArt.file,playerArt);
+      this.load.spritesheet(playerArt.key,imageUrl(playerArt.file),playerArt);
     }
     for (const [id,art] of Object.entries(actorArt)) {
-      if (!this.textures.exists('actor-' + id)) this.load.image('actor-' + id, import.meta.env.BASE_URL + art.sprite);
+      if (!this.textures.exists('actor-' + id)) this.load.image('actor-' + id, imageUrl(art.sprite));
     }
   }
 
@@ -64,7 +65,7 @@ export class GardenScene extends Phaser.Scene {
     this.ui = new GardenUI(this.run,{
       pause:()=>this.stopWalking(),
       home:()=>this.scene.start('Title'),
-      walk:()=>this.walkToGoal(),
+      walk:id=>this.walkToGoal(id),
       interact:()=>void this.interact(),
       rest:()=>{ rest(this.run); chime('heal'); this.ui.refresh(); },
       capture:()=>this.capture(),
@@ -120,9 +121,9 @@ export class GardenScene extends Phaser.Scene {
     this.player.setVelocity(0,0);
   }
 
-  private walkToGoal() {
+  private walkToGoal(id?:string) {
     if (this.busy || this.ui.paused) return;
-    const next = goal(this.run);
+    const next = id ?? goal(this.run);
     const target = next ? this.garden.interactions.find(area=>area.id===next)
       : this.garden.exits.find(area=>area.destination);
     if (target) this.walk(center(target));

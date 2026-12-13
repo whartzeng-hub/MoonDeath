@@ -20,6 +20,7 @@ export interface Tale {
   intro: Line[];
   path: string[];
   events: Record<string, Encounter>;
+  clue?: [number,string];
   monster?: [string, string, string];
 }
 
@@ -31,6 +32,7 @@ export const tales: Tale[] = [
       '远处一扇铁门冻着薄霜。石井里，有人用指节轻轻敲了两下。',
     ],
     path: ['old-well'],
+    clue: [0,'井水和石碑都藏着线索。接近浮动的符号，按 E 调查。'],
     events: {
       'old-well': {
         title: '倾听井里的钟', before: [
@@ -52,6 +54,7 @@ export const tales: Tale[] = [
   {
     intro: ['门外是大雪。屋檐下挂着一排冻硬的袜子，每一只都绣着名字。最小的那只被人剪掉了脚尖。',
       ['traveller', '好香。有人在烤面包。']],
+    clue: [2,'那只雪橇上有个很熟悉的图案。'],
     path: ['bakery', 'guardian', 'lamp', 'winter', 'door'],
     monster: ['puppet', '敲窗的木偶', '橱窗里的木偶模仿你敲门，玻璃上开出蛛网一样的冰花。'],
     events: {
@@ -103,6 +106,7 @@ export const tales: Tale[] = [
   },
   {
     intro: ['雪停在林子外面。树干上的告示写着「每户每日交木料二十捆」。下面用小得多的字添了一行，「少一捆，挨一下」。'],
+    clue: [5,'真正的出口有人走过。磨损的木头比新油漆更可信。'],
     path: ['straw','wood','brick','wolf'],
     monster: ['forest-path', '戴项圈的迷途者', '树杈上挂满空项圈。最底下那一只还在缓慢地喘气。'],
     events: {
@@ -139,6 +143,7 @@ export const tales: Tale[] = [
   },
   {
     intro: ['从枝头落下的小石子，在海面上跳了五下。第六下，它被一张嘴接住了。'],
+    clue: [8,'西边第一处分岔，跟着白色浪沫向左穿过礁石，再朝北看。'],
     path: ['jingwei','greed'],
     monster: ['seamstress','礁上的缝声鸦','礁缝里，一只衔着潮声的乌鸦忽然张开翅膀。'],
     events: {
@@ -168,6 +173,7 @@ export const tales: Tale[] = [
   },
   {
     intro:['你沿退去的潮线往下走。吊灯里游着成群的小鱼，王宫的钟每逢满潮就敲一次。'],
+    clue: [10,'在这里，我总想起那盏结了冰的路灯。霜晶杖能抵御寒潮。'],
     path:['letter','statue','mermaid','chest'],
     monster:['shadow','殿中的倒影','空王座上，水草扎成了你的样子。'],
     events:{
@@ -188,6 +194,7 @@ export const tales: Tale[] = [
   },
   {
     intro:['红叶铺成方方正正的小路。每一株树都修到同样高。路旁的牌子写着「这里从来没有人走失」。'],
+    clue: [12,'她一直在看东边那棵树。趁猎人还没有来，试试解开红丝带。'],
     path:['red','fence','hunter','choice'],
     monster:['hound','看守路口的糖果猎犬','一只衔着篮子的猎犬挡住了去路。它对着你发出的，竟是哨声。'],
     events:{
@@ -208,7 +215,7 @@ export const tales: Tale[] = [
         reward:'thorn',repeat:'门闩已经落在草里。'},
       choice:{title:'在岔路口等她',actor:'red',before:[['red','我不太习惯有人等我。外面……真的有那么多路吗？']],
         options:[
-          {label:'一起去看看',needs:'helped',flag:'red-together',ally:'red',reply:[['red','我能跟你一起走吗？我想亲眼看看，他不知道的那些地方。'],'她每走几步就停下来回头确认。你也放慢了脚步。']},
+          {label:'一起去看看',needs:'helped',flag:'red-together',ally:'red',reply:[['red','那……我先去看一眼那棵树的背面。'],'她每走几步就停下来回头确认。你也放慢了脚步。']},
           {label:'把地图留给她',flag:'red-alone',reply:['她沿着第一条上坡路走了。走到看不见你的地方，才把地图翻过来。她决定自己挑一条。']},
           {label:'陪她把家门改好再走',flag:'red-home',reply:['你们把门闩换到里面。傍晚，她亲手打开门，坐在门槛上看完了日落。']},
         ], repeat:'这里的脚印，从今天开始有了许多方向。'},
@@ -217,6 +224,7 @@ export const tales: Tale[] = [
   },
   {
     intro:['林子尽头有一面等人高的积水。你走了进去。街上的人们都记得昨天的雨，却没人能说出这条街的名字。'],
+    clue: [15,'月镜的西沿有一道银光。沿它向北，有东西在向上坠落。'],
     path:['alice','past','future','faceless'],
     monster:['hare','追赶秒针的兔子','一只兔子正追着自己的昨天。它坚信是你偷走了一分钟。'],
     events:{
@@ -235,6 +243,7 @@ export const tales: Tale[] = [
           {label:'问问镜中的他',flag:'ask',reply:['「那样我就得忘记自己了。」他也紧紧抓着自己的衣角。你朝他点了点头。']},
         ],reward:'glass'},
       faceless:{title:'穿过镜之宫殿',actor:'faceless',fight:'faceless',before:[
+        '宫殿里挤满了你。那个在海边长大的你，替三姐妹修屋顶的你，还有一个背着小女孩走了一夜的你。你们隔着镜子交换了名字，却没有一个相同。',
         '镜墙间走出一个没有脸的人。它在你面前停住，长出了你的眼睛。',
         ['faceless','这座城有了第一对相互矛盾的倒影，才有了我。旅人，你缺少一段来历。我必须先把你修补完整。'],
         ['traveller','要是我也有一段不想被换掉的过去呢？']],
@@ -249,6 +258,7 @@ export const tales: Tale[] = [
   },
   {
     intro:['门的另一边，没有风。白色的帘子落在一排床之间。有人念着一个很熟悉的名字，念到第三遍，你才应了一声。'],
+    clue: [20,'如果还有勇气，去开一次窗吧。有人在等你。'],
     path:['wrist','record','lock','kane'],
     events:{
       wrist:{title:'认出手腕上的名字',before:['腕带松了一圈，最小一格也扣不紧。儿科。八岁。姓名那一行，是你在练习本上写过无数次的三个字。',
@@ -265,7 +275,7 @@ export const tales: Tale[] = [
         after:['凯恩的影子从你身体里一寸寸剥落。它缩成纸上的一个墨点，终于被晨光晒干了。',
           '你睁开眼。妈妈的额头抵着床边，手还握着你的手。你轻轻捏了她一下。她醒了，也捏了你一下。',
           '许多个季节过去，最后一次复查结束。医生笑着合上病历。「癌症已经治愈了。去吧，去过你自己的生活。」',
-          '你们终于去了海边。海风把纸吹得沙沙作响。你画了一只衔石的鸟，又给一只猫添上第二条尾巴。']},
+          '你们终于去了海边。你画了一只衔石的鸟，又给一只猫添上第二条尾巴。妈妈替你拍掉领口的沙。一枚弦月扣从衣褶中滑落，叮的一声，像从井底传来的回音。']},
       window:{title:'推开病房的窗',before:['窗台上有一道被谁刻下来的身高线。这一次你踮起脚，终于够到了。'],gift:'star-sugar',insight:[10,'窗玻璃另一面，一个系歪蝴蝶结的女孩向你挥了挥手。']},
     },
   },

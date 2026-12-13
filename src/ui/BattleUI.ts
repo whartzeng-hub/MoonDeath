@@ -1,7 +1,8 @@
+import { imageUrl } from '../data/media';
 import { getEnemyAction, getSkillBlockReason, lockedMove, requiresMatch } from '../combat/battle';
 import { categories, getItemBlockReason, items } from '../combat/items';
 import { companions } from '../data/campaign-combat';
-import { actorArt } from '../data/actors';
+import { iconFile, actorArt } from '../data/actors';
 import { settings } from '../audio';
 import type { ActorId, BattleCommand, BattleEvent, BattleState, StatusId } from '../combat/types';
 
@@ -113,7 +114,7 @@ export class BattleUI {
       ally.title = detail.effect;
       ally.dataset.ally = id;
       const image = document.createElement('img');
-      image.src = import.meta.env.BASE_URL + actorArt[id].portrait;
+      image.src = imageUrl(actorArt[id].portrait);
       image.alt = '';
       ally.append(image, detail.name);
       group.append(ally);
@@ -144,7 +145,7 @@ export class BattleUI {
 
   private itemIcon(id: string): HTMLImageElement {
     const icon = document.createElement('img');
-    icon.src = import.meta.env.BASE_URL + 'assets/icons/' + id + '.png';
+    icon.src = imageUrl(iconFile(id));
     icon.alt = '';
     return icon;
   }

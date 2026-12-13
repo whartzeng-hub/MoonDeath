@@ -29,6 +29,7 @@ test('the garden apparition is a single frame, while the playable traveller uses
     assert.ok(existsSync(new URL('../art/characters/plates/portraits/' + id + '.svg', import.meta.url)));
   }
   image('assets/title.png', 720, 405);
+  image('assets/dawn.png', 720, 405);
 });
 
 test('every story appearance has registered, independent character art', () => {

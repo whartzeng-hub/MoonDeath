@@ -1,3 +1,6 @@
+export const illustrations = {cover:'assets/title.png',ending:'assets/dawn.png'};
+export function iconFile(id:string) { return 'assets/icons/' + id + '.png'; }
+
 export const playerArt = {
   key: 'walker', file: 'assets/actors/traveller.png', frameWidth: 24, frameHeight: 32,
   origin: [0.5, 0.9375], scale: 2, frameTime: 135,

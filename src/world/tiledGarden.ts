@@ -1,3 +1,4 @@
+import { imageUrl, tileData } from '../data/media';
 import Phaser from 'phaser';
 
 export interface GardenInteraction {
@@ -46,10 +47,10 @@ export interface TiledMapAsset {
 
 export function preloadTiledMap(scene: Phaser.Scene, asset: TiledMapAsset): void {
   if (!scene.cache.tilemap.exists(asset.key)) {
-    scene.load.tilemapTiledJSON(asset.key, import.meta.env.BASE_URL + asset.file);
+    scene.load.tilemapTiledJSON(asset.key, tileData(asset.file));
   }
   if (!scene.textures.exists(asset.tileset)) {
-    scene.load.image(asset.tileset, import.meta.env.BASE_URL + asset.image);
+    scene.load.image(asset.tileset, imageUrl(asset.image));
   }
 }
 
