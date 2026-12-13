@@ -50,7 +50,7 @@
 #epilogue {color:#ffdba7;font-size:15px;letter-spacing:.08em}
 #ending h2 {font-size:56px;letter-spacing:.25em;color:#ffe9b8;margin:0}
 #afterword {font-size:16px}
-body.still * {animation-duration:.01s!important; transition-duration:.01s!important}
+body.still * {animation:none!important; transition:none!important}
 @media(max-height:600px),(max-width:800px) {
  #hud .world-header {top:10px;left:16px;right:16px}
  #objective {top:67px;left:16px}

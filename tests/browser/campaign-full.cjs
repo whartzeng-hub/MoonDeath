@@ -28,7 +28,12 @@ async function run() {
     while(await el('#conversation[open]').count()) {
       const text = await el('#words').innerText();
       lines.push(text);
-      if (text.includes('我可以牵一下')) await shot('girl');
+      if (text.includes('我可以牵一下')) {
+        await el('#portrait').evaluate(img=>img.decode());
+        const imageBox = await el('#portrait').boundingBox(), scriptBox = await el('#words').boundingBox();
+        assert.ok(scriptBox.x >= imageBox.x+imageBox.width, 'portrait covers the dialogue');
+        await shot('girl');
+      }
       const answers = el('#answers button');
       if (await answers.count()>1) {
         const choice = answers.filter({hasText:explore ? /留下钥匙|一起去看看|问问镜中的他/ : /邀请三姐妹同行|把地图留给她|留住雪夜的记忆/});
@@ -47,6 +52,7 @@ async function run() {
         await shot('dark');
         await page.keyboard.press('f');
         await el('.soul-scene').waitFor({state:'attached'});
+        assert.ok(!await el('.battle-ui').isVisible());
         await shot('spirit');
         lit++;
       } else if (hp<=35 && !used) {

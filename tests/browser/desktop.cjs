@@ -52,6 +52,11 @@ async function desktop() {
     await p.keyboard.up('ArrowUp');
     const after = await manual();
     assert.ok(after.position.y<before.position.y-8,'keyboard movement');
+    await p.keyboard.down('w');
+    await p.waitForTimeout(270);
+    await p.keyboard.up('w');
+    const moved = await manual();
+    assert.ok(moved.position.y<after.position.y-8,'W key movement');
     await click('objective');
     await p.locator('#interaction-prompt[data-event="old-well"]:visible').waitFor();
     await p.keyboard.press('e');
@@ -62,9 +67,9 @@ async function desktop() {
     await click('return-title');
     await click('continue-game');
     await p.locator('#objective[data-goal="old-well"]').waitFor();
-    assert.deepEqual((await manual()).position,after.position);
+    assert.deepEqual((await manual()).position,moved.position);
     assert.deepEqual(errors,[]);
-    console.log({channel,toIntroMs,frameSample,from:before.position,to:after.position,errors});
+    console.log({channel,toIntroMs,frameSample,from:before.position,to:moved.position,errors});
   } finally { await browser.close(); }
 }
 desktop().catch(e=>{console.error(e);process.exitCode=1;});
