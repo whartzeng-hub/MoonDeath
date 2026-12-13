@@ -74,7 +74,8 @@ export class GardenUI {
     }
     this.box.addEventListener('cancel', e => e.preventDefault(),opts);
     this.journal.addEventListener('close', () => {
-      actions.pause();
+      // The close event is queued. A fresh direction key may already be held.
+      // Movement was stopped when the journal opened.
       if (this.destination) actions.walk(this.destination);
       this.destination = undefined;
     },opts);
