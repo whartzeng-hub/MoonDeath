@@ -12,6 +12,11 @@
 #title-screen button {position:relative;min-width:240px; background:none; border:1px solid transparent; color:#eff2f0; font:normal clamp(16px,1.45vw,24px)/1.5 SimSun,serif; letter-spacing:.18em; padding:.6em; text-shadow:1px 2px 5px #001326}
 #title-screen button:hover,#title-screen button:focus-visible {background:linear-gradient(90deg,transparent,#9cc4e525,transparent);color:#ffe2a1}
 #title-screen button:hover::before,#title-screen button:focus-visible::before {content:"✧";position:absolute;left:0}
+#looks {display:flex;justify-content:center;gap:14px;margin-bottom:2vh}
+#title-screen [data-look] {display:grid;gap:5px;justify-items:center;font-size:14px;min-width:92px;padding:0 0 8px;letter-spacing:.12em}
+#looks img {width:clamp(64px,11vh,108px);height:clamp(74px,13vh,124px);object-fit:cover;object-position:50% 25%;filter:grayscale(.65) brightness(.75)}
+#looks [aria-pressed=true] {color:#ffdfa5;border-bottom:1px solid #c39969;background:linear-gradient(0deg,#c3996928,transparent)}
+#looks [aria-pressed=true] img {filter:drop-shadow(0 0 9px #f7ce965e)}
 #hud {background:linear-gradient(180deg,#060b1e77,transparent 22%,transparent 83%,#03071185), radial-gradient(ellipse,transparent 45%,#090e2188)}
 #hud .world-header {top:22px}
 #hud .location h2 {color:#ffedcd; font-size:24px}

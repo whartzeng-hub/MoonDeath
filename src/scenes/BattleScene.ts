@@ -20,8 +20,14 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     const enemy = this.battle.combatants.enemy;
-    const ids = ['traveller', enemy.maxMp ? enemy.id : 'shadow'];
+    const ids = [this.battle.campaign?.look==='male'?'boy':'traveller', enemy.maxMp ? enemy.id : 'shadow'];
     if (this.battle.encounterId === 'kane') ids.push('girl');
+    const count=enemy.id==='wick'?2:this.battle.campaign?.phases.length??1;
+    for(let i=2;i<=count;i++) {
+      ids.push(enemy.id+'-'+i);
+      const key='arena-'+(i===3?'dawn':enemy.id);
+      if(!this.textures.exists(key)) this.load.image(key,imageUrl('assets/folio/'+key+'.png'));
+    }
     for (const id of ids) {
       const art = combatArt(id);
       if (!this.textures.exists(art.key)) this.load.image(art.key, imageUrl(art.file));
@@ -46,7 +52,10 @@ export class BattleScene extends Phaser.Scene {
       data.onEnd?.(this.battle);
       this.scene.stop();
       this.scene.wake('Garden');
-    }, (event, shown) => effects.play(event, shown));
+    }, (event, shown) => {
+      if(event.type==="phase") stage.change(event.phase===3?"dawn":shown.combatants.enemy.id);
+      return effects.play(event,shown);
+    });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', resize);
       this.ui.destroy();

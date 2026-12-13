@@ -12,8 +12,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private facing: Facing = 'down';
 
 
-  constructor(scene: Phaser.Scene, x: number, y: number) {
-    super(scene, x, y, art.key, art.idle);
+  constructor(scene: Phaser.Scene, x: number, y: number, key=art.key) {
+    super(scene, x, y, key, art.idle);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setScale(art.scale).setOrigin(art.origin[0], art.origin[1]).setCollideWorldBounds(true);

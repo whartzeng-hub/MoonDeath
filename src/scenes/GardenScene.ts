@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { Player } from '../character/Player';
 import { VirtualJoystick } from '../input/VirtualJoystick';
 import { GardenUI } from '../ui/GardenUI';
-import { actorArt, playerArt } from '../data/actors';
+import { actorArt, walker } from '../data/actors';
 import { writeSave, autoKey, type GardenSave } from '../save';
 import { chapterMap, regions } from '../data/map-assets';
 import { eventFor, tales, type Option } from '../data/tales';
@@ -35,8 +35,9 @@ export class GardenScene extends Phaser.Scene {
 
   constructor() { super('Garden'); }
 
-  init(data: {save?:GardenSave}) {
+  init(data: {save?:GardenSave;look?:"male"|"female"}) {
     this.run = newProgress(data.save);
+    if (!data.save && data.look) this.run.look=data.look;
     this.path = [];
     this.active = undefined;
     this.atExit = false;
@@ -46,9 +47,11 @@ export class GardenScene extends Phaser.Scene {
 
   preload() {
     preloadTiledMap(this,chapterMap(this.run.chapter));
+    const playerArt = walker(this.run.look==="male");
     if (!this.textures.exists(playerArt.key)) {
       this.load.spritesheet(playerArt.key,imageUrl(playerArt.file),playerArt);
     }
+    if (!this.textures.exists('actor-boy')) this.load.image('actor-boy',imageUrl('assets/actors/traveller-male-still.png'));
     for (const [id,art] of Object.entries(actorArt)) {
       if (!this.textures.exists('actor-' + id)) this.load.image('actor-' + id, imageUrl(art.sprite));
     }
@@ -59,7 +62,7 @@ export class GardenScene extends Phaser.Scene {
     this.garden = createTiledMap(this,chapterMap(chapter));
     const {map,spawn,walls} = this.garden;
     const start = !data.entering && fits(position,walls,map.widthInPixels,map.heightInPixels) ? position : spawn;
-    this.player = new Player(this,start.x,start.y);
+    this.player = new Player(this,start.x,start.y,walker(this.run.look==="male").key);
     this.physics.add.collider(this.player,this.garden.obstacles);
     this.joystick = new VirtualJoystick();
     this.ui = new GardenUI(this.run,{

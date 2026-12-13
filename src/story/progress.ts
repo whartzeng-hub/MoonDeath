@@ -28,7 +28,7 @@ export const gear: Record<string, {slot: 'weapon'|'charm'; name: string; detail:
 export function newProgress(save?: GardenSave): Progress {
   const run: Progress = {
     version: 1, journey: {hp:64,mp:18,bag:{'red-apple':3,'moon-dew':2}},
-    chapter:0, collected:false, flags:[], allies:[], observations:[], owned:['twig'],
+    look:'female', chapter:0, collected:false, flags:[], allies:[], observations:[], owned:['twig'],
     weapon:'twig', charm:'none', lastMatch:false, ...save,
     position:save?.position ?? {x:0,y:0},
   };

@@ -11,6 +11,7 @@ const scores = [
   [50, 57, 62, 63, 69, 63, 62, 57, 49, 56, 61, 62, 68, 62, 61, 56],
   [50, 57, 62, 57, 65, 64, 62, 57, 48, 55, 60, 55, 64, 60, 58, 55],
   [62, 69, 74, 76, 78, 76, 74, 69, 55, 62, 67, 71, 69, 66, 64, 62],
+  [42,54,57,49,45,52,61,57,41,53,56,48,44,51,60,56],
 ];
 const cues = {
   hit: [43, 35], heal: [72, 76, 79], magic: [76, 83, 88], win: [62, 69, 74, 77, 81],
@@ -68,7 +69,7 @@ export function playScore(index: number) {
     step++;
   };
   next();
-  timer = window.setInterval(next, [530, 585, 392, 455, 630, 480, 495, 660, 240, 550][part]);
+  timer = window.setInterval(next, [530, 585, 392, 455, 630, 480, 495, 660, 240, 550, 194][part]);
 }
 
 function note(bus: GainNode, midi: number, length: number, volume: number, delay = 0, type: OscillatorType = 'sine') {

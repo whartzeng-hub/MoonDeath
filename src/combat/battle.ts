@@ -120,6 +120,12 @@ export function resolveAttackDamage(
   const dark = target === 'enemy' && next.phase === 2 && defender.traits?.includes('dark');
   const lit = next.lightUntil >= next.round;
   const exposed = dark && (lit || next.round % 3 === 0);
+  if (next.encounterId==='wolf' && next.phase===2 && actor==='enemy' &&
+      skillId==='lunge' && defender.guarding) {
+    events.push({type:'notice',message:'锁链缠住尖牙。狼的扑击落空，断链反弹。'});
+    applyHpLoss(next,actor,8,{source:'reflection'},events);
+    return {state:next,events};
+  }
   const rawDamage = calculateAttackDamage({ attack }, { defense, guarding: defender.guarding }, power + bonus + (exposed ? 10 : 0));
   const raw = dark && !exposed ? Math.min(rawDamage, 2) : rawDamage;
   const origin: DamageOrigin = skillId === undefined ? {source:'attack',actor} : {source:'skill',actor,skillId};

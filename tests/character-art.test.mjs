@@ -23,7 +23,8 @@ test('the garden apparition is a single frame, while the playable traveller uses
   const walk = playerArt;
   image(walk.file, walk.frameWidth * 3, walk.frameHeight * Object.keys(walk.rows).length);
   for (const [id, actor] of Object.entries(actorArt)) {
-    image(actor.sprite, walk.frameWidth, walk.frameHeight);
+    if (['pigs','wolf','alice'].includes(id)) image(actor.sprite, id==='pigs'?132:78,84);
+    else image(actor.sprite, walk.frameWidth, walk.frameHeight);
     image(actor.portrait, 600, 800);
     assert.notEqual(actor.portrait, combatArt(id).file);
     assert.ok(existsSync(new URL('../art/characters/plates/portraits/' + id + '.svg', import.meta.url)));

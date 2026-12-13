@@ -5,6 +5,7 @@ import type { Journey } from './combat/types';
 export interface GardenSave {
   version: 1;
   chapter?: number;
+  look?: 'female'|'male';
   journey: Journey;
   collected: boolean;
   observations?: string[];
@@ -24,6 +25,7 @@ export function parseSave(raw: string | null): GardenSave | undefined {
   try {
     const save = JSON.parse(raw) as GardenSave | null;
     if (save?.version !== 1 || typeof save.collected !== 'boolean') return;
+    if (save.look !== undefined && !['male','female'].includes(save.look)) return;
     if (save.chapter !== undefined && (!isCount(save.chapter) || save.chapter > 7)) return;
     for (const list of [save.flags, save.allies, save.owned]) {
       if (list !== undefined && (!Array.isArray(list) || !list.every(id => typeof id === 'string'))) return;

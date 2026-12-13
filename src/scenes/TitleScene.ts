@@ -18,10 +18,25 @@ export class TitleScene extends Phaser.Scene {
     const menu = document.querySelector<HTMLElement>('#title-screen')!;
     const dialog = document.querySelector<HTMLDialogElement>('#journal')!;
     menu.hidden = false;
+    let look = 'female';
+    const portraits = menu.querySelectorAll<HTMLButtonElement>('[data-look]');
+    portraits.forEach(button => {
+      if (!button.querySelector('img')) {
+        const pic = new Image();
+        pic.alt = '';
+        pic.src = imageUrl('assets/portraits/'+(button.dataset.look==='male'?'boy':'traveller')+'.png');
+        button.prepend(pic);
+      }
+      button.setAttribute('aria-pressed',String(button.dataset.look===look));
+      button.addEventListener('click',()=>{
+        look = button.dataset.look!;
+        portraits.forEach(item => item.setAttribute('aria-pressed',String(item===button)));
+      }, options);
+    });
     const start = (slot?: string) => {
       const save = slot ? readSave(slot) : undefined;
       playScore(save?.chapter ?? 0);
-      this.scene.start('Garden', {save});
+      this.scene.start('Garden', {save,look});
     };
     document.querySelector('#start-game')!.addEventListener('click', () => start(), options);
     for (const [id,slot,label] of [['resume-auto',autoKey,'继续旅程'],['continue-game','moondeath.garden','读取存档']]) {

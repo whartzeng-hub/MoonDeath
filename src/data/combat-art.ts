@@ -16,7 +16,7 @@ const heights: Record<string, number> = {
 export function combatArt(id: string): CombatArt {
   return {
     key: 'battle-' + id, file: 'assets/battle/' + id + '.png',
-    height: heights[id] ?? 176, originX: .5, originY: .95,
+    height: heights[id] ?? (id.includes('-') ? 219 : 176), originX: .5, originY: .95,
   };
 }
 

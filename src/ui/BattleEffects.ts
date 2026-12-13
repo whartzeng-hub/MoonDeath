@@ -27,7 +27,7 @@ export class BattleEffects {
     const enemy = state.combatants.enemy;
     this.campaign = Boolean(state.campaign);
     this.figures = {
-      player: this.figure(combatArt('traveller')),
+      player: this.figure(combatArt(state.campaign?.look==='male'?'boy':'traveller')),
       enemy: this.figure(combatArt(enemy.maxMp ? enemy.id : 'shadow')),
     };
     for (const actor of actors) this.mark(actor, state.combatants[actor]);
@@ -156,6 +156,23 @@ export class BattleEffects {
         this.mark('enemy', shown.combatants.enemy);
         const { sprite, ink } = this.figures.enemy;
         if (shown.combatants.enemy.traits?.includes('dark')) sprite.setAlpha(.55);
+        if (this.scene.textures.exists(combatArt(shown.combatants.enemy.id+"-"+event.phase).key)) {
+          const art=combatArt(shown.combatants.enemy.id+'-'+event.phase);
+          let changed=false;
+          const change=()=>{
+            if (changed) return;
+            changed=true;
+            sprite.setTexture(art.key).setOrigin(art.originX,art.originY);
+            sprite.setScale(art.height/sprite.height);
+            sprite.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
+            chime('hit');
+          };
+          return this.animate(1280, t => {
+            if (t>=.5) change();
+            sprite.setAlpha(1-pulse(t)*.96);
+            ink.lineStyle(1,0xffeecc,pulse(t)).strokeEllipse(0,-100,210*t,260*t);
+          },()=>{change();sprite.setAlpha(1);});
+        }
         if (this.campaign) return this.animate(630, t => {
           ink.lineStyle(2, 0xffe8c4, pulse(t)).strokeCircle(0, -102, 34 + 85 * t);
           ink.lineStyle(1, 0xeaaf91, pulse(t)).strokeCircle(0, -102, 122 - 73 * t);

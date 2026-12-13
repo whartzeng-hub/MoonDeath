@@ -74,6 +74,7 @@ export interface BattleResult {
 
 export interface BattleState {
   campaign?: {
+    look?: 'male'|'female';
     phases: readonly BossPhase[];
     allies: readonly Companion[];
     lastMatch: boolean;

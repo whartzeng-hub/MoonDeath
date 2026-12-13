@@ -54,7 +54,10 @@ export class Travellers {
       const x = area.x + area.width/2, y = area.y + area.height/2;
       if (event.actor && (wanted === id || !event.fight) && !(id === 'choice' && !done(run,'hunter'))) {
         const npc = sprite(this.scene,event.actor,x,y-14);
-        if (id === 'test-npc') npc.setAlpha(.52);
+        if (id === 'test-npc') {
+          npc.setAlpha(.52);
+          if (run.look==='male') npc.setTexture('actor-boy');
+        }
         this.markers.push(npc);
       }
       const mark = wanted === id ? '✦' : id === 'foe' ? '⚔' : id === 'rest' ? '☾' : '◇';

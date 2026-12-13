@@ -6,6 +6,7 @@ import type { BattleState, Journey, SkillDefinition, StatusId } from './types';
 
 export interface CampaignOptions {
   chapter: number;
+  look?: 'male'|'female';
   allies: string[];
   weapon: string;
   charm: string;
@@ -76,6 +77,7 @@ export function createCampaignBattle(id: string, journey: Journey, options: Camp
     return [];
   });
   battle.campaign = {
+    look:options.look,
     phases: boss?.phases ?? [],
     allies: [...new Set(allies)].filter((ally): ally is Companion => Object.hasOwn(companions, ally)),
     lastMatch, matchLit: false, stones: flags.includes('stones') ? 1 : 3, playerTurns: 0, enemyTurns: 0,

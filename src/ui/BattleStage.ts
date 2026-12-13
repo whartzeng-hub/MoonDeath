@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { arenaPalette } from '../data/combat-art';
-import { settings } from '../audio';
+import { settings, playScore } from '../audio';
 
 const width = 1600;
 const height = 900;
@@ -47,6 +47,17 @@ export class BattleStage {
       }
     }
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.textures.remove(this.textureKey));
+  }
+
+  change(theme:string) {
+    const scene=this.image.scene;
+    const key='arena-'+theme;
+    if(!scene.textures.exists(key)) return;
+    const w=this.image.displayWidth,h=this.image.displayHeight;
+    this.image.setTexture(key).setDisplaySize(w,h);
+    this.flecks.setVisible(false);
+    if (settings.motion) scene.tweens.add({targets:this.image,alpha:{from:.22,to:1},duration:580});
+    playScore(theme==='dawn'?9:10);
   }
 
   resize(w: number, h: number): void {

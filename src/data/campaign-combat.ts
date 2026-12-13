@@ -41,7 +41,7 @@ export const bosses: Boss[] = [
     phases: [
       { name: '工头的哨子', hint: '恐惧会封住技能与道具。趁他喘息时用普通攻击。', hp: 54,
         attack: 14, defense: 5, moves: ['wolf', 'attack', 'defend'] },
-      { name: '断锁', hint: '压迫越发沉重。防御可以减轻扑咬的伤害。', hp: 54,
+      { name: '断锁', hint: '扑咬会撞上举起的断链。防御可完全挡住它并反弹 8 点伤害。', hp: 54,
         attack: 16, defense: 4, moves: ['lunge', 'attack', 'name', 'lunge'] },
     ],
   },

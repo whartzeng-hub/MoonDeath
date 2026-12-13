@@ -139,7 +139,16 @@ export class GardenUI {
     for (const [index,line] of lines.entries()) {
       const [person,words] = typeof line === 'string' ? ['',line] : line;
       art.hidden = !person;
-      if (person) art.src = imageUrl(actorArt[person].portrait);
+      if (person) {
+        let path=actorArt[person].portrait;
+        if (person==='traveller') {
+          const id=this.run.look==='male'?'boy':'traveller';
+          const face=/不记得|忘|很怕|换掉|就在这|一晚|更早/.test(words)?'quiet':/[！!]|怎么会/.test(words)?'startled':'';
+          path=face?'assets/folio/'+id+'-'+face+'.png':'assets/portraits/'+id+'.png';
+        }
+        if (person==='alice' && words.includes('走慢点')) path='assets/folio/alice-smile.png';
+        art.src=imageUrl(path);
+      }
       byId('speaker').textContent = characters[person] ?? regions[this.run.chapter][1];
       byId('words').textContent = words;
       const options = index === lines.length-1 ? labels : [];
