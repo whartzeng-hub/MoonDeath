@@ -1,3 +1,5 @@
+import type { BossPhase, Companion } from '../data/campaign-combat';
+
 export type ActorId = 'player' | 'enemy';
 export type ActionKind = 'attack' | 'defend';
 export type StatusId = 'poison' | 'fear' | 'freeze' | 'sleep' | 'burn' | 'weak' | 'slow' | 'silence' | 'curse';
@@ -71,6 +73,17 @@ export interface BattleResult {
 }
 
 export interface BattleState {
+  campaign?: {
+    phases: readonly BossPhase[];
+    allies: readonly Companion[];
+    lastMatch: boolean;
+    matchLit: boolean;
+    stones: number;
+    playerTurns: number;
+    enemyTurns: number;
+    previousMove?: string;
+    skillBoosts: Readonly<Record<string, SkillDefinition>>;
+  };
   encounterId: string;
   bag: Record<string, number>;
   candleUsed: boolean;
@@ -93,13 +106,15 @@ export interface BattleState {
 export type BattleCommand = {
   actor: ActorId;
   actionSequence: number;
-} & ({ action: 'attack' } | { action: 'defend' } | { action: 'skill'; skillId: string; target?: ActorId } | { action: 'item'; itemId: string; target?: ActorId | 'field' });
+} & ({ action: 'attack' } | { action: 'defend' } | { action: 'ignite' } | { action: 'skill'; skillId: string; target?: ActorId } | { action: 'item'; itemId: string; target?: ActorId | 'field' });
 
 export type DamageOrigin = { source: 'attack'; actor: ActorId }
   | { source: 'skill'; actor: ActorId; skillId: string }
-  | { source: 'poison' | 'burn' | 'item' | 'reflection' };
+  | { source: 'poison' | 'burn' | 'item' | 'reflection' | 'companion' };
 
 export type BattleEvent =
+  | { type: 'companion'; id: Companion }
+  | { type: 'ignite' }
   | { type: 'action'; actor: ActorId; action: ActionKind | 'skill'; skillId?: string }
   | ({ type: 'damage'; target: ActorId; hpBefore: number; hpAfter: number; amount: number } & DamageOrigin)
   | { type: 'skill-used'; actor: ActorId; skillId: string; remainingUses: number }

@@ -57,6 +57,7 @@ export function getItemBlockReason(state: BattleState, id: string, target?: Acto
   if (item.trait && !enemy.traits?.includes(item.trait)) return '不适用此敌人';
   if (id === 'map' && state.revealed) return '弱点已显露';
   if (id === 'match') {
+    if (state.campaign && state.encounterId !== 'wick') return '仅用于失灯裁缝战';
     if (!enemy.traits?.includes('dark') || state.phase !== 2) return '需要黑暗战场';
     if (state.lightUntil >= state.round) return '火光仍亮';
   }

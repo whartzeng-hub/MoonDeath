@@ -1,6 +1,7 @@
 import { getItemBlockReason, items, type Item } from './items.ts';
+import { enemyMove } from '../data/campaign-combat.ts';
 import type {
-  ActionKind, ActorId, BattleCommand, BattleEvent, BattleState,
+  ActorId, BattleCommand, BattleEvent, BattleState,
   BattleTransition, CombatConfig, CombatantState, CombatantTemplate, DamageOrigin, EnemyAction, Journey, StatusId,
 } from './types';
 
@@ -54,6 +55,7 @@ export function getSkillBlockReason(state: BattleState, actor: ActorId, skillId:
   if (!owner.skillIds.includes(skillId) || !state.skills.some((skill) => skill.id === skillId)) return '未掌握';
   if ((owner.statusTurns.fear ?? 0) > 0) return '恐惧中';
   if (owner.statusTurns.silence) return '沉默中';
+  if (actor === 'player' && lockedMove(state) === skillId) return '猎人已封锁此技';
   if (skillId === 'snuff' && (state.phase !== 2 || state.snuffUsed || state.lightUntil >= state.round)) return '剪刀已合拢';
   const cost = state.skills.find((skill) => skill.id === skillId)!.mpCost;
   if (cost !== undefined) return owner.mp < cost ? 'MP 不足' : null;
@@ -61,9 +63,19 @@ export function getSkillBlockReason(state: BattleState, actor: ActorId, skillId:
   return null;
 }
 
-export function getLegalActions(state: BattleState, actor: ActorId): (ActionKind | 'skill' | 'item')[] {
+export function lockedMove(state: BattleState): string | undefined {
+  if (state.encounterId === 'hunter' && state.phase === 2) return state.campaign?.previousMove;
+}
+
+export function requiresMatch(state: BattleState): boolean {
+  return state.encounterId === 'kane' && state.phase === 2 && !state.campaign?.matchLit;
+}
+
+export function getLegalActions(state: BattleState, actor: ActorId): BattleCommand['action'][] {
   if (state.result || state.currentActor !== actor) return [];
-  const actions: (ActionKind | 'skill' | 'item')[] = ['attack', 'defend'];
+  const actions: BattleCommand['action'][] = actor === 'player' && lockedMove(state) === 'attack'
+    ? ['defend'] : ['attack', 'defend'];
+  if (actor === 'player' && requiresMatch(state) && state.campaign?.lastMatch) actions.push('ignite');
   if (actor === 'player' && state.combatants.player.maxMp && !state.combatants.player.statusTurns.fear) actions.push('item');
   if (state.combatants[actor].skillIds.some((id) => getSkillBlockReason(state, actor, id) === null)) actions.push('skill');
   return actions;
@@ -81,6 +93,7 @@ export function calculateAttackDamage(
 function copyBattleState(state: BattleState): BattleState {
   return {
     ...state,
+    ...(state.campaign && { campaign: { ...state.campaign } }),
     order: [...state.order], bag: { ...state.bag },
     combatants: {
       player: { ...state.combatants.player, buffs: { ...state.combatants.player.buffs }, remainingUses: { ...state.combatants.player.remainingUses }, statusTurns: { ...state.combatants.player.statusTurns } },
@@ -137,6 +150,10 @@ function settleDirect(next: BattleState, actor: ActorId, target: ActorId, guarde
 }
 
 function applyHpLoss(next: BattleState, target: ActorId, damage: number, origin: DamageOrigin, events: BattleEvent[]): void {
+  if (target === 'enemy' && requiresMatch(next)) {
+    events.push({ type: 'notice', message: '黑暗吞掉了这一击。请点燃最后一根火柴。' });
+    return;
+  }
   const defender = next.combatants[target];
   const hpBefore = defender.hp;
   // The girl calls the guardian away when it reaches half health.
@@ -150,6 +167,22 @@ function applyHpLoss(next: BattleState, target: ActorId, damage: number, origin:
       next.candleUsed = true;
       consume(next, 'candle', events);
       restoreHp(next, target, 16, events);
+      return;
+    }
+    const phase = next.campaign?.phases[next.phase];
+    if (target === 'enemy' && phase && next.campaign) {
+      next.phase++;
+      next.campaign.enemyTurns = 0;
+      next.campaign.previousMove = undefined;
+      defender.hp = defender.maxHp = phase.hp;
+      defender.attack = phase.attack;
+      defender.defense = phase.defense;
+      defender.mp = defender.maxMp!;
+      defender.guarding = false;
+      defender.statusTurns = {};
+      defender.buffs = {};
+      next.enemyPattern = phase.moves.map(enemyMove);
+      events.push({ type: 'phase', phase: next.phase, hp: phase.hp, maxHp: phase.hp });
       return;
     }
     if (target === 'enemy' && defender.traits?.includes('dark') && next.phase === 1) {
@@ -192,7 +225,8 @@ function clearStatus(state: BattleState, actor: ActorId, statusId: StatusId, eve
 function applyStatus(state: BattleState, actor: ActorId, target: ActorId, statusId: StatusId, events: BattleEvent[]): void {
   const status = state.statuses.find((entry) => entry.id === statusId)!;
   const owner = state.combatants[target];
-  if (owner.immunities?.includes(statusId) || owner.buffs.resist) {
+  const braced = state.campaign && statusId === 'freeze' && owner.guarding;
+  if (owner.immunities?.includes(statusId) || owner.buffs.resist || braced) {
     events.push({ type: 'notice', message: owner.name + '抵抗了' + status.name });
     return;
   }
@@ -291,6 +325,47 @@ function useItem(state: BattleState, item: Item, events: BattleEvent[]): void {
   }
 }
 
+function assist(state: BattleState, events: BattleEvent[]): void {
+  const campaign = state.campaign!;
+  const hero = state.combatants.player;
+  for (const id of campaign.allies) {
+    if (state.result || campaign.playerTurns % (id === 'pigs' ? 3 : 2)) continue;
+    events.push({ type: 'companion', id });
+    switch (id) {
+      case 'girl':
+        restoreHp(state, 'player', 5, events);
+        break;
+      case 'pigs':
+        hero.buffs.shield = { value: 1, throughRound: Number.MAX_SAFE_INTEGER };
+        break;
+      case 'red':
+        applyHpLoss(state, 'enemy', 6, { source: 'companion' }, events);
+        break;
+      case 'alice':
+        changeMp(state, 'player', 3, events);
+        if (hero.statusTurns.silence) clearStatus(state, 'player', 'silence', events);
+        break;
+    }
+  }
+}
+
+function finishAction(before: BattleState, next: BattleState, command: BattleCommand, events: BattleEvent[]): BattleTransition {
+  const campaign = next.campaign;
+  if (campaign && !next.result) {
+    if (command.actor === 'player') {
+      campaign.playerTurns++;
+      if (before.phase === next.phase) {
+        campaign.previousMove = command.action === 'skill' ? command.skillId : command.action;
+      }
+      assist(next, events);
+    } else if (before.phase === next.phase) {
+      campaign.enemyTurns++;
+    }
+  }
+  if (!next.result) startNextTurn(next, events);
+  return { accepted: true, state: next, events };
+}
+
 /** Resolve one actor's command, keeping automatic enemy choices separate. */
 export function submitAction(state: BattleState, command: BattleCommand, random = Math.random): BattleTransition {
   if (
@@ -313,8 +388,16 @@ export function submitAction(state: BattleState, command: BattleCommand, random 
   if (command.action === 'item') {
     const next = copyBattleState(state), events: BattleEvent[] = [];
     useItem(next, items.find(item => item.id === command.itemId)!, events);
-    if (!next.result) startNextTurn(next, events);
-    return { accepted: true, state: next, events };
+    return finishAction(state, next, command, events);
+  }
+  if (command.action === 'ignite') {
+    const next = copyBattleState(state);
+    next.campaign!.lastMatch = false;
+    next.campaign!.matchLit = true;
+    const events: BattleEvent[] = [{ type: 'ignite' }];
+    restoreHp(next, 'player', 32, events);
+    changeMp(next, 'player', 12, events);
+    return finishAction(state, next, command, events);
   }
   const events: BattleEvent[] = [command.action === 'skill'
     ? { type: 'action', actor, action: 'skill', skillId: command.skillId }
@@ -323,6 +406,10 @@ export function submitAction(state: BattleState, command: BattleCommand, random 
   if (command.action === 'defend') {
     next = copyBattleState(state);
     next.combatants[actor].guarding = true;
+    if (actor === 'player' && next.encounterId === 'greed' && next.campaign?.stones) {
+      next.campaign.stones--;
+      events.push({ type: 'notice', message: '你从袋口夺回了一颗石头。' });
+    }
     if (next.combatants[actor].traits?.includes('mirror')) {
       next.combatants[actor].buffs.reflect = {value:1, throughRound:next.round + 1};
       events.push({type:'notice',message:'镜面亮起，下一击将折回。'});
@@ -339,8 +426,10 @@ export function submitAction(state: BattleState, command: BattleCommand, random 
     } else events.push({ type: 'notice', message: next.combatants[actor].name + '的普通攻击未命中' });
   } else {
     const skillId = command.skillId;
-    const skill = state.skills.find((entry) => entry.id === skillId)!;
+    const boosted = actor === 'player' && state.campaign?.skillBoosts[skillId];
+    const skill = boosted || state.skills.find((entry) => entry.id === skillId)!;
     next = copyBattleState(state);
+    if (skillId === 'stone' && next.campaign) next.campaign.stones--;
     if (skillId === 'snuff') next.snuffUsed = true;
     if (skill.mpCost !== undefined) changeMp(next, actor, -skill.mpCost, events);
     else {
@@ -360,14 +449,19 @@ export function submitAction(state: BattleState, command: BattleCommand, random 
       applyStatus(next, actor, target, skill.statusId, events);
     }
   }
-  if (!next.result) startNextTurn(next, events);
-  return { accepted: true, state: next, events };
+  return finishAction(state, next, command, events);
 }
 
 export function getEnemyAction(state: BattleState): EnemyAction {
   const pattern: readonly EnemyAction[] = state.phase === 2 && state.combatants.enemy.traits?.includes('dark')
     ? [{type:'skill',skillId:'snuff'}, {type:'skill',skillId:'cinder'}, {type:'attack'}] : state.enemyPattern;
-  const planned = pattern[(state.round - 1) % pattern.length];
+  const step = state.campaign?.enemyTurns ?? state.round - 1;
+  let planned = pattern[step % pattern.length];
+  if (state.encounterId === 'faceless' && state.phase === 2) {
+    const copied = state.skills.find((move) => move.id === state.campaign?.previousMove);
+    if (copied?.power !== undefined) planned = { type: 'skill', skillId: copied.id };
+  }
+  if (planned.type === 'skill' && planned.skillId === 'stone' && !state.campaign?.stones) return { type: 'attack' };
   if (planned.type === 'skill' && getSkillBlockReason(state, 'enemy', planned.skillId) !== null) return { type: 'attack' };
   return { ...planned };
 }
