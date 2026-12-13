@@ -11,5 +11,5 @@ export const characters: Record<string, string> = {
 export const actorArt = Object.fromEntries(Object.keys(characters).map(id => [id, {
   sprite: 'assets/actors/' + (id === 'traveller' ? 'traveller-still' : id) + '.png',
   origin: [0.5, 0.9375], scale: 2,
-  portrait: 'assets/' + (['guardian','winter'].includes(id) ? 'battle/' : 'portraits/') + id + '.png',
+  portrait: 'assets/portraits/' + id + '.png',
 }]));

@@ -112,6 +112,39 @@ test('winter changes to frost and defending prevents loss of a turn', () => {
   assert.ok(!advanceBattle(play(state, 'defend').state).events.some(e => e.type === 'skipped'));
 });
 
+test('equipping resistance gear prevents the corresponding control effect during play', () => {
+  const tide = begin('mermaid');
+  tide.combatants.enemy.hp = 1;
+  const exposed = begin('mermaid', { weapon: 'twig' });
+  exposed.combatants.enemy.hp = 1;
+  for (const [state, frozen] of [[tide, false], [exposed, true]]) {
+    const outcome = advanceBattle(play(state, 'attack').state);
+    assert.equal(outcome.state.phase, 2);
+    assert.equal(outcome.events.some(e => e.type === 'skipped' && e.reason === 'freeze'), frozen);
+  }
+  for (const [charm, afraid] of [['feather', false], ['bell', true]]) {
+    const { state } = advanceBattle(play(begin('wolf', { charm }), 'attack').state);
+    assert.equal(getSkillBlockReason(state, 'player', 'rhyme'), afraid ? '恐惧中' : null);
+    assert.equal(getLegalActions(state, 'player').includes('item'), !afraid);
+  }
+});
+
+test('weapon and charm bonuses affect player skills without changing the base skill data', () => {
+  const state = begin('kane', { weapon: 'coral', charm: 'bell' });
+  state.combatants.player.hp -= 40;
+  state.combatants.player.mp -= 12;
+  const skill = id => play(state, 'skill', { skillId: id }).state.combatants.player;
+  assert.equal(skill('ember').hp, state.combatants.player.hp + 25);
+  assert.equal(skill('prayer').mp, state.combatants.player.mp + 6);
+  assert.equal(state.skills.find(s => s.id === 'ember').heal, 15);
+  assert.equal(state.skills.find(s => s.id === 'prayer').mana, 7);
+  const damage = (state, skillId) => play(state, 'skill', { skillId }).events.find(e => e.type === 'damage').amount;
+  const armed = begin('kane');
+  const plain = begin('kane', { weapon: 'twig', charm: 'none' });
+  assert.equal(damage(armed, 'rhyme') - damage(plain, 'rhyme'), 7 + 4);
+  assert.equal(damage(armed, 'mirror') - damage(plain, 'mirror'), 7 + 5);
+});
+
 test('the stolen stones can be reclaimed in exploration and by defending', () => {
   const state = begin('greed', { flags: ['stones'] });
   assert.equal(state.campaign.stones, 1);

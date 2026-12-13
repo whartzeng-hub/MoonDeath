@@ -7,10 +7,10 @@
 | 位置 | 数量与规格 | 用途 |
 | --- | --- | --- |
 | `public/assets/actors/` | 15 个透明 PNG，单帧 24 × 32 | 旅人图集、远处的背影与其他 13 组场景人物 |
-| `public/assets/portraits/` | 12 个 600 × 800 透明索引 PNG | 角色对话 |
+| `public/assets/portraits/` | 14 个 600 × 800 透明索引 PNG | 角色对话 |
 | `public/assets/battle/` | 17 个 600 × 800 透明索引 PNG | 战场和火柴显灵演出 |
 | `public/assets/title.png` | 720 × 405 RGB 像素插画 | 标题场景 |
-| `art/characters/plates/` | 29 个 600 × 800 可编辑 SVG | 对话及战斗原稿，按用途和角色 ID 命名 |
+| `art/characters/plates/` | 31 个 600 × 800 可编辑 SVG | 对话及战斗原稿，按用途和角色 ID 命名 |
 
 `traveller.png` 行走图为 72 × 128，3 列 4 行。第 1 到 4 行依次朝下、左、右、上，列顺序为迈步 A、站立、迈步 B。站立帧索引为 1。行走按 0、1、2、1 循环。所有像素图的脚底锚点均为 (0.5, 0.9375)。尺寸、动画、朝向和比例在 `src/data/actors.ts` 中设置，战斗显示高度和锚点在 `src/data/combat-art.ts` 中设置。
 
@@ -30,8 +30,8 @@
 | alice | 爱丽丝 | 有 | 有 | 参战时用伙伴头像 |
 | faceless | 无面镜像 | 有 | 有 | 有 |
 | kane | 死神凯恩 | 有 | 有 | 有 |
-| guardian | 祖母形象守护者 | 有 | 用战斗图 | 有 |
-| winter | 冬夜 | 有 | 用战斗图 | 有 |
+| guardian | 祖母形象守护者 | 有 | 有 | 有 |
+| winter | 冬夜 | 有 | 有 | 有 |
 | wanderer、puppet、hare、hound、shadow、seamstress、wick | 森林迷途者、破碎木偶、失眠兔子、糖果猎犬、镜中影子、缝声鸦、失灯裁缝 | — | — | 有 |
 
 ## 修改或重新导出

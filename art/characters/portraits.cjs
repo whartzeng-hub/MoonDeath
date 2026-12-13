@@ -169,4 +169,52 @@ function kane() {
     crown()+path('M300 490 L360 615 L300 757 L242 618Z','gold')+
     path('M300 541 L342 605 L300 696 L263 605Z','cherry')+star(301,604,2.3)
 }
-Object.assign(module.exports,{pigs,jingwei,greed,wolf,hunter,faceless,kane})
+
+// The girl imagines a grandmother broad enough to shelter the entire street.
+function guardian() {
+  return spray('winter shawl','ffbc91')+halo(233,'f7d698',326)+
+    path('M12 800 Q0 486 134 388 Q290 311 467 403 Q586 489 594 800Z','lapis')+
+    pair(path('M147 351 Q87 407 41 590 L154 564 L82 646 L148 620 L100 800 L300 800 L301 497Z','plum')+
+      path('M121 436 Q131 526 299 570 L226 686 L138 586 L40 630Z','lapis')+
+      line('M98 538 Q165 596 230 638 L258 595 M118 555 L225 649 L256 613 M99 559 L72 603 L126 570 M288 619 L203 791','fde6b6',3.6)+
+      line('M32 775 Q66 676 87 668 L74 774 M164 643 L184 745 L276 649','97cde0',4))+
+    group('rotate(4 300 314)',
+      dot(302,124,97,'milk',105,1,'51445e',3)+
+      line('M218 132 Q228 32 316 37 M238 113 Q242 25 349 56 M293 36 Q361 44 367 134','81859e',3)+
+      path('M143 400 C11 384 27 135 204 127 Q290 38 438 140 Q583 167 533 351 L479 454 L397 359 L248 508Z','milk')+
+      path('M112 266 Q122 174 283 173 Q460 144 483 286 Q501 461 300 547 Q98 478 112 266Z','coal')+
+      pair(path('M124 436 C28 408 106 294 84 253 Q77 186 139 188 C151 120 207 144 226 117 Q297 100 300 181 Q288 239 225 216 Q196 272 142 253 C165 280 163 320 115 325 Q91 398 124 436Z','milk')+
+        line('M121 307 Q77 281 114 236 M131 228 Q109 184 184 186 M162 205 Q201 233 242 184 M203 164 Q216 122 260 155 M281 170 Q262 195 237 189','779ab1',3.8)+
+        line('M106 289 Q126 302 146 293 M166 167 Q185 150 210 160 M234 140 Q272 135 278 159','fffde1',5)+
+        dot(206,367,69,'bloom')+dot(208,375,51,'none',45,1,'ecc581',5)+
+        dot(214,366,13,'fffac1',23)+
+        path('M141 298 L273 328 Q246 284 141 298Z','milk')+
+        line('M112 344 L156 355 M177 428 L200 433 M177 439 L193 445','cdb183',3))+
+      line('M259 366 Q300 328 341 366','ebcd85',5))+
+    dot(300,570,56,'night',56,1,'f8d391',4)+crescent(300,570,.97,22)+
+    pair(frond(137,820,1.26,-27,'milk')+flower(130,755,1.11,-12,'gold')+
+      flower(71,701,.73,30,'milk')+flower(223,795,.93,34,'lapis'))
+}
+
+function winter() {
+  return spray('hoarfrost','a5e7f9')+halo(223,'ceeaf7',360)+
+    path('M36 800 L92 482 L308 251 L531 472 L592 800Z','lapis')+
+    pair(path('M297 678 L166 492 L45 352 L102 580 L49 555 L112 723 L183 800 L301 787Z','frost')+
+      path('M301 678 L123 590 L197 712 L87 693 L176 800 L303 800Z','night')+
+      line('M85 436 L181 622 L138 510 L231 621 M96 529 L141 601 M128 729 L227 754 L186 661 L286 735','e0fffb',4))+
+    group('rotate(-5 300 336)',
+      path('M124 249 L283 111 L482 248 L463 397 L300 615 L146 409Z','night')+
+      pair(path('M300 215 L201 86 L197 170 L65 92 L99 219 L40 182 L111 324 L163 468 L166 317 L204 405 L224 297 L294 338Z','frost')+
+        path('M189 234 L149 77 L267 195 L301 73 L308 280Z','lapis')+
+        line('M76 114 L143 266 L154 367 M62 216 L101 254 M123 233 L190 262 L199 343 M179 133 L210 214 L260 234','e7ffff',4)+
+        line('M203 285 L255 304 L213 266 M122 183 L172 239 L162 202','5c799d',3)+
+        dot(243,396,65,'aura')+dot(247,391,8,'e8ffff',31)+
+        path('M201 337 L278 365 L271 343Z','frost')+
+        line('M216 447 L250 490 L232 443 M202 416 L214 425','8fcee1',3.5))+
+      path('M300 28 L354 203 L302 332 L241 195Z','frost')+
+      path('M300 63 L326 198 L298 253 L271 201Z','lapis')+star(300,189,2.7,'f0fffd'))+
+    path('M300 570 L369 680 L300 835 L227 675Z','lapis')+
+    path('M300 593 L340 682 L300 753 L257 680Z','frost')+star(300,672,3.7,'f4ffff')+
+    pair(frond(95,786,.9,-36,'frost')+star(114,621,1.5))
+}
+Object.assign(module.exports,{pigs,jingwei,greed,wolf,hunter,faceless,kane,guardian,winter})

@@ -1,3 +1,5 @@
+import { tales } from './data/tales.ts';
+import { gear } from './story/progress.ts';
 import type { Journey } from './combat/types';
 
 export interface GardenSave {
@@ -6,6 +8,12 @@ export interface GardenSave {
   journey: Journey;
   collected: boolean;
   observations?: string[];
+  flags?: string[];
+  allies?: string[];
+  weapon?: string;
+  charm?: string;
+  owned?: string[];
+  lastMatch?: boolean;
   position: { x: number; y: number };
 }
 
@@ -17,6 +25,36 @@ export function parseSave(raw: string | null): GardenSave | undefined {
     const save = JSON.parse(raw) as GardenSave | null;
     if (save?.version !== 1 || typeof save.collected !== 'boolean') return;
     if (save.chapter !== undefined && (!isCount(save.chapter) || save.chapter > 7)) return;
+    for (const list of [save.flags, save.allies, save.owned]) {
+      if (list !== undefined && (!Array.isArray(list) || !list.every(id => typeof id === 'string'))) return;
+    }
+    if (!save.flags && (save.chapter || save.lastMatch !== undefined || save.owned || save.allies || save.charm || save.weapon)) return;
+    if (save.flags) {
+      if (!save.allies || !save.owned || !save.weapon || !save.charm || typeof save.lastMatch !== 'boolean') return;
+      if (!save.owned.includes(save.weapon) || save.charm !== 'none' && !save.owned.includes(save.charm)) return;
+      if (save.allies.some(id => !['pigs','girl','red','alice'].includes(id))) return;
+      if (!save.owned.every(id=>Object.hasOwn(gear,id)) || gear[save.weapon].slot !== 'weapon') return;
+      if (save.charm !== 'none' && gear[save.charm].slot !== 'charm') return;
+      const chapter = save.chapter ?? 0;
+      const flags = new Set(save.flags);
+      if (flags.size !== save.flags.length || new Set(save.allies).size !== save.allies.length) return;
+      // Each checkpoint ends at a prefix of the current path. Later keys cannot
+      // appear early, and earlier chapters must have closed their last event.
+      for (const [i,tale] of tales.entries()) {
+        let gap = false;
+        for (const id of tale.path) {
+          if (flags.has(id)) {
+            if (i > chapter || gap) return;
+          } else {
+            if (i < chapter) return;
+            gap = true;
+          }
+        }
+      }
+      if (save.lastMatch !== (flags.has('door') && !flags.has('kane'))) return;
+      if (save.allies.includes('girl') !== (flags.has('guardian') && !flags.has('door'))) return;
+      if (save.allies.includes('alice') !== (flags.has('alice') && !flags.has('faceless'))) return;
+    }
     const { journey, position } = save;
     if (!journey || !position || !isCount(journey.hp) || !isCount(journey.mp)) return;
     if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) return;
@@ -35,19 +73,21 @@ function isCount(value: unknown): boolean {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-export function readSave(): GardenSave | undefined {
+export function readSave(slot = key): GardenSave | undefined {
   try {
-    return parseSave(window.localStorage.getItem(key));
+    return parseSave(window.localStorage.getItem(slot));
   } catch {
     return undefined;
   }
 }
 
-export function writeSave(save: GardenSave): boolean {
+export function writeSave(save: GardenSave, slot = key): boolean {
   try {
-    window.localStorage.setItem(key, JSON.stringify(save));
+    window.localStorage.setItem(slot, JSON.stringify(save));
     return true;
   } catch {
     return false;
   }
 }
+
+export const autoKey = key + '.auto';

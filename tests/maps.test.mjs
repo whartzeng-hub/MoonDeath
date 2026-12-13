@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chapterMap, regions } from '../src/data/map-assets.ts';
-import { route } from '../src/world/route.ts';
+import { fits, route } from '../src/world/route.ts';
 
 const events = {
   'moonlit-garden': ['old-well', 'west-marker', 'test-npc', 'rest'],
@@ -16,6 +16,18 @@ const events = {
 };
 
 const publicFile = path => readFileSync(new URL('../public/' + path, import.meta.url));
+
+// Routes are compressed to corner points, so inspect the segments in between.
+function* steps(from, path) {
+  for (const to of path) {
+    const dx = to.x - from.x, dy = to.y - from.y;
+    const total = Math.ceil(Math.hypot(dx, dy) / 4);
+    for (let i = 1; i <= total; i++) {
+      yield { x: from.x + dx * i / total, y: from.y + dy * i / total };
+    }
+    from = to;
+  }
+}
 
 // Flood-fill at 12 px with the real foot rectangle (20 × 14, bottom +2).
 // Each step is shorter than either side, so a thin wall cannot be jumped.
@@ -47,6 +59,21 @@ for (const [index, [key]] of regions.entries()) {
   const asset = chapterMap(index);
   const map = JSON.parse(publicFile(asset.file));
   const layers = Object.fromEntries(map.layers.map(layer => [layer.name, layer]));
+  test(key + ' can navigate between every pair of landmarks without clipping walls', () => {
+    const walls = layers.Collision.objects;
+    const width = map.width * map.tilewidth, height = map.height * map.tileheight;
+    const targets = ['Spawns', 'Interactions', 'Exits']
+      .flatMap(layer => layers[layer].objects)
+      .map(area => ({ id: area.name, x: area.x + area.width / 2, y: area.y + area.height / 2 }));
+    for (const start of targets) for (const end of targets) {
+      if (start === end) continue;
+      const name = start.id + ' to ' + end.id;
+      const path = route(start, end, walls, width, height);
+      const last = path.at(-1);
+      assert.ok(last && Math.hypot(last.x - end.x, last.y - end.y) <= 18, name);
+      for (const point of steps(start, path)) assert.ok(fits(point, walls, width, height), name);
+    }
+  });
   const secretId = { sea: 'drift', mirror: 'reflection' }[key];
   if (secretId) {
     test(key + ' secret has a reversible path across the concealed ledge', () => {
@@ -59,7 +86,7 @@ for (const [index, [key]] of regions.entries()) {
           map.width * map.tilewidth, map.height * map.tileheight);
         const last = path.at(-1);
         assert.ok(last && Math.hypot(last.x - end.x, last.y - end.y) <= 18);
-        assert.ok(path.some(({ x, y }) => {
+        assert.ok([...steps(start, path)].some(({ x, y }) => {
           const index = Math.floor(y / map.tileheight) * map.width + Math.floor(x / map.tilewidth);
           return !layers.Paths.data[index] && layers.GroundDetails.data[index];
         }));

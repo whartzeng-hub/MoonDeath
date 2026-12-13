@@ -1,39 +1,41 @@
 import Phaser from 'phaser';
-import { createGarden } from '../world/garden';
-import { readSave } from '../save';
+import { autoKey, readSave } from '../save';
+import { regions } from '../data/map-assets';
+import { settingsPage } from '../ui/GardenUI';
+import { playScore } from '../audio';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
 
   create(): void {
-    createGarden(this, false);
-    const camera = this.cameras.main;
-    const resize = () => {
-      camera.setZoom(this.scale.width < 700 ? 0.65 : 0.95);
-      camera.centerOn(700, 800);
-    };
-    resize();
-    this.scale.on('resize', resize);
+    // Built stylesheets live under assets/, unlike the entry document.
+    const cover = new URL(import.meta.env.BASE_URL + 'assets/title.png', document.baseURI);
+    document.documentElement.style.setProperty('--cover', `url("${cover.href}")`);
     const abort = new AbortController();
     const options = { signal: abort.signal };
+    const menu = document.querySelector<HTMLElement>('#title-screen')!;
     const dialog = document.querySelector<HTMLDialogElement>('#journal')!;
-    document.querySelector<HTMLElement>('#title-screen')!.hidden = false;
-    document.querySelector<HTMLElement>('#return-title')!.hidden = true;
-    document.querySelector<HTMLElement>('#start-battle')!.hidden = true;
-    document.querySelector('#start-game')!.addEventListener('click', () => this.scene.start('Garden'), options);
-    const continueButton = document.querySelector<HTMLButtonElement>('#continue-game')!;
-    continueButton.hidden = !readSave();
-    continueButton.addEventListener('click', () => {
-      const save = readSave();
-      if (save) this.scene.start('Garden', { save });
-      else continueButton.hidden = true;
+    menu.hidden = false;
+    const start = (slot?: string) => {
+      const save = slot ? readSave(slot) : undefined;
+      playScore(save?.chapter ?? 0);
+      this.scene.start('Garden', {save});
+    };
+    document.querySelector('#start-game')!.addEventListener('click', () => start(), options);
+    for (const [id,slot,label] of [['resume-auto',autoKey,'继续旅程'],['continue-game','moondeath.garden','读取存档']]) {
+      const button = document.getElementById(id)!;
+      const save = readSave(slot);
+      button.hidden = !save;
+      if (!save) continue;
+      button.textContent = label + ' · ' + (save.flags?.includes('kane') ? '结局' : regions[save.chapter ?? 0][1]);
+      button.addEventListener('click', () => start(slot), options);
+    }
+    document.querySelector('#show-controls')!.addEventListener('click', () => {
+      settingsPage(dialog);
+      dialog.showModal();
     }, options);
-    document.querySelector('#show-controls')!.addEventListener('click', () => dialog.showModal(), options);
-    document.querySelector('#close-journal')!.addEventListener('click', () => dialog.close(), options);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      abort.abort();
-      dialog.close();
-      this.scale.off('resize', resize);
+      abort.abort(); menu.hidden = true; dialog.close();
     });
   }
 }
