@@ -69,6 +69,7 @@ for (const boss of bosses) {
 }
 
 test('Kane cannot start without the story match and ordinary matches cannot bypass his darkness', () => {
+  assert.throws(() => begin('kane', { chapter: 6 }), /终章/);
   assert.throws(() => begin('kane', { lastMatch: false }), /火柴/);
   for (const boss of bosses) {
     const initial = begin(boss.id, { lastMatch: true });

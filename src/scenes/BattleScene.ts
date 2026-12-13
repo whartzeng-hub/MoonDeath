@@ -3,7 +3,9 @@ import { advanceBattle, submitAction } from '../combat/battle';
 import type { BattleCommand, BattleState } from '../combat/types';
 import { BattleEffects } from '../ui/BattleEffects';
 import { BattleUI } from '../ui/BattleUI';
-import { createPlayerTexture } from '../world/garden';
+import { combatArt } from '../data/combat-art';
+import { BattleStage } from '../ui/BattleStage';
+import '../battle.css';
 
 export class BattleScene extends Phaser.Scene {
   private battle!: BattleState;
@@ -11,37 +13,35 @@ export class BattleScene extends Phaser.Scene {
 
   constructor() { super('Battle'); }
 
-  create(data: { battleState: BattleState; onEnd?: (state: BattleState) => void }): void {
+  init(data: { battleState: BattleState }): void {
     this.battle = data.battleState;
-    this.cameras.main.setBackgroundColor('#0b151b');
-    createPlayerTexture(this);
-    if (!this.textures.exists('garden-shadow')) {
-      const shape = this.make.graphics({ x: 0, y: 0 });
-      // Original placeholder: a thorned hood, broad cloak and two pale eyes.
-      shape.fillStyle(0x182830).fillTriangle(64, 25, 10, 145, 118, 145);
-      shape.fillStyle(0x263d43).fillEllipse(64, 63, 61, 87);
-      shape.fillStyle(0x0a1118).fillEllipse(64, 65, 38, 49);
-      shape.lineStyle(5, 0x304b4b).lineBetween(41, 48, 20, 9).lineBetween(87, 48, 106, 9);
-      shape.lineStyle(3, 0x304b4b).lineBetween(27, 22, 10, 19).lineBetween(101, 19, 117, 13);
-      shape.fillStyle(0xc4d5ad).fillCircle(56, 63, 3).fillCircle(72, 63, 3);
-      shape.generateTexture('garden-shadow', 128, 160);
-      shape.destroy();
+  }
+
+  preload(): void {
+    const enemy = this.battle.combatants.enemy;
+    const ids = ['traveller', enemy.maxMp ? enemy.id : 'shadow'];
+    if (this.battle.encounterId === 'kane') ids.push('girl');
+    for (const id of ids) {
+      const art = combatArt(id);
+      if (!this.textures.exists(art.key)) this.load.image(art.key, import.meta.env.BASE_URL + art.file);
     }
-    const background = this.add.graphics();
+  }
+
+  create(data: { onEnd?: (state: BattleState) => void }): void {
+    this.cameras.main.setBackgroundColor('#0b151b');
+    const stage = new BattleStage(this, this.battle.combatants.enemy.id);
     const effects = new BattleEffects(this, this.battle);
     const resize = () => {
       const w = this.scale.width, h = this.scale.height;
-      background.clear();
-      background.fillStyle(0x12242b).fillEllipse(w / 2, h * 0.45, w * 0.95, h * 0.78);
-      background.lineStyle(1, 0x6a8972, 0.18).strokeEllipse(w / 2, h * 0.49, w * 0.75, h * 0.2);
-      background.fillStyle(0x9db79b, 0.2).fillCircle(w / 2, h * 0.26, 34);
-      for (let i = 0; i < 32; i++) background.fillStyle(0xcadac5, 0.1 + i % 3 * 0.06).fillCircle((i * 137 % 997) / 997 * w, (i * 73 % 439) / 439 * h * 0.55, 1);
+      stage.resize(w, h);
       effects.resize(w, h);
     };
     resize();
     this.scale.on('resize', resize);
+    let leaving = false;
     this.ui = new BattleUI(this.battle, (command) => this.choose(command), () => {
-      if (!this.battle.result) return;
+      if (!this.battle.result || leaving) return;
+      leaving = true;
       data.onEnd?.(this.battle);
       this.scene.stop();
       this.scene.wake('Garden');

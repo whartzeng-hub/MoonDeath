@@ -1,5 +1,8 @@
-import { getSkillBlockReason } from '../combat/battle';
+import { getEnemyAction, getSkillBlockReason, lockedMove, requiresMatch } from '../combat/battle';
 import { categories, getItemBlockReason, items } from '../combat/items';
+import { companions } from '../data/campaign-combat';
+import { actorArt } from '../data/actors';
+import { settings } from '../audio';
 import type { ActorId, BattleCommand, BattleEvent, BattleState, StatusId } from '../combat/types';
 
 const statusSymbols: Record<StatusId, string> = { poison: '☣', fear: '!', freeze: '❄', sleep: '☾', burn: '♨', weak: '↓', slow: '◷', silence: '×', curse: '✧' };
@@ -53,6 +56,7 @@ export class BattleUI {
         this.root.querySelector<HTMLButtonElement>('.skill-actions button:not(:disabled)')?.focus();
       }, {signal:this.abort.signal});
     }
+    if (state.campaign) this.addCampaignPanel(state);
     for (const card of this.root.querySelectorAll('.fighter-card')) {
       card.innerHTML = '<h2></h2><p class="hp-label"></p><div class="hp-track" role="progressbar" aria-valuemin="0"><span class="hp-fill"></span></div><p class="status-list"></p><p class="fighter-uses"></p>';
     }
@@ -73,6 +77,17 @@ export class BattleUI {
       else this.closeMenu();
     }, options);
     document.addEventListener('keydown', (event) => {
+      if (state.campaign && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey &&
+          !this.busy && !this.displayed.result && !this.skillsOpen && !this.itemsOpen) {
+        const choices: Record<string, string> = {
+          Digit1: 'attack', Digit2: 'defend', Digit3: 'skills', Digit4: 'items', KeyF: 'ignite',
+        };
+        const action = choices[event.code];
+        if (action) {
+          event.preventDefault();
+          this.root.querySelector<HTMLButtonElement>(`[data-action="${action}"]:not([hidden])`)?.click();
+        }
+      }
       if ((event.code === 'Enter' || event.code === 'Space') && (event.repeat || this.busy)) event.preventDefault();
       if (event.code === 'Escape') {
         event.preventDefault();
@@ -82,13 +97,65 @@ export class BattleUI {
     this.render();
   }
 
+  private addCampaignPanel(state: BattleState): void {
+    this.root.classList.add('campaign');
+    this.root.dataset.encounter = state.encounterId;
+    this.root.querySelector('.battle-header')!.insertAdjacentHTML('afterend', `
+      <div class="battle-intent">
+        <p class="move-preview"></p><p class="phase-help"></p>
+      </div>
+      <div class="battle-allies"></div>
+    `);
+    const group = this.root.querySelector('.battle-allies')!;
+    for (const id of state.campaign!.allies) {
+      const ally = document.createElement('div');
+      const detail = companions[id];
+      ally.title = detail.effect;
+      ally.dataset.ally = id;
+      const image = document.createElement('img');
+      image.src = import.meta.env.BASE_URL + actorArt[id].portrait;
+      image.alt = '';
+      ally.append(image, detail.name);
+      group.append(ally);
+      this.log(detail.name + ' · ' + detail.effect);
+    }
+    const actionBox = this.root.querySelector('.basic-actions')!;
+    const hints: Record<string, string> = {
+      attack: '恢复 1 MP', defend: '减伤一半 · 恢复 2 MP', skills: '消耗 MP', items: '使用背包物品',
+    };
+    for (const button of actionBox.querySelectorAll<HTMLButtonElement>('button')) {
+      const label = button.querySelector('small') ?? document.createElement('small');
+      label.textContent = hints[button.dataset.action!];
+      button.append(label);
+    }
+    if (state.encounterId === 'kane') {
+      const light = document.createElement('button');
+      light.type = 'button';
+      light.className = 'start-button';
+      light.dataset.action = 'ignite';
+      light.hidden = true;
+      light.textContent = 'F　点燃最后一根火柴';
+      light.prepend(this.itemIcon('last-match'));
+      light.addEventListener('click', () => this.send('ignite'), { signal: this.abort.signal });
+      actionBox.prepend(light);
+    }
+    this.root.querySelector('.battle-help')!.textContent = '1 攻击　2 防御　3 技能　4 道具　Esc 返回';
+  }
+
+  private itemIcon(id: string): HTMLImageElement {
+    const icon = document.createElement('img');
+    icon.src = import.meta.env.BASE_URL + 'assets/icons/' + id + '.png';
+    icon.alt = '';
+    return icon;
+  }
+
   private closeMenu(): void {
     const opener = this.itemsOpen ? 'items' : 'skills';
     this.itemsOpen = false; this.skillsOpen = false; this.renderControls();
     this.root.querySelector<HTMLButtonElement>(`[data-action="${opener}"]`)?.focus();
   }
 
-  private send(action: 'attack' | 'defend' | 'skill' | 'item', skillId?: string): void {
+  private send(action: BattleCommand['action'], skillId?: string): void {
     if (this.busy || this.displayed.result) return;
     this.busy = true;
     this.skillsOpen = false; this.itemsOpen = false;
@@ -114,7 +181,9 @@ export class BattleUI {
         this.log(`${manaRecovery.skillName}：${delta > 0 ? '+' : ''}${delta} MP（净变化，${manaRecovery.before} → ${event.after}）`);
         manaRecovery = undefined;
       }
+      if (event.type === 'ignite') this.root.classList.add('soul-scene');
       await this.feedback(event, this.displayed);
+      if (event.type === 'ignite') this.root.classList.remove('soul-scene');
     }
     if (this.abort.signal.aborted) return;
     this.displayed = structuredClone(finalState);
@@ -128,8 +197,17 @@ export class BattleUI {
       if (finalState.combatants.enemy.traits?.includes('dark')) {
         result.querySelector('.eyebrow')!.textContent = finalState.result.outcome === 'victory' ? '裁缝放下剪刀，将最后的暖光缝回了窗前。' : '窗后的灯暗了，花园还有一盏等你的灯。';
       }
+      if (finalState.campaign) {
+        const won = finalState.result.outcome === 'victory';
+        result.querySelector('#return-garden')!.textContent = won ? '继续旅途' : '返回休整';
+        if (!won) result.querySelector('.eyebrow')!.textContent = '战斗中的消耗已恢复';
+        if (won && finalState.encounterId === 'guardian') {
+          result.querySelector('h2')!.textContent = '围巾垂落';
+          result.querySelector('.final-hp')!.textContent = '小女孩拉住了你的衣角。巨影松开双手，融进雪里。';
+        }
+      }
       this.root.querySelector<HTMLButtonElement>('#return-garden')!.focus();
-    } else this.root.querySelector<HTMLButtonElement>('[data-action="attack"]')!.focus();
+    } else this.root.querySelector<HTMLButtonElement>('.basic-actions button:not([hidden]):not(:disabled)')?.focus({ preventScroll: true });
   }
 
   private present(event: BattleEvent): void {
@@ -137,6 +215,21 @@ export class BattleUI {
     const skillName = (id: string) => this.displayed.skills.find((skill) => skill.id === id)!.name;
     const statusName = (id: StatusId) => this.displayed.statuses.find((status) => status.id === id)!.name;
     switch (event.type) {
+      case 'companion': {
+        const detail = companions[event.id];
+        this.log(detail.name + ' · ' + detail.ability);
+        if (!settings.motion) break;
+        this.root.querySelector(`[data-ally="${event.id}"]`)?.animate(
+          [{ filter: 'brightness(2.2)', transform: 'translateY(-6px)' }, { filter: 'brightness(1)', transform: 'none' }],
+          { duration: 450 },
+        );
+        break;
+      }
+      case 'ignite':
+        this.displayed.campaign!.lastMatch = false;
+        this.displayed.campaign!.matchLit = true;
+        this.log('最后一根火柴燃起。小女孩的灵魂为你驱散了黑暗。');
+        break;
       case 'action':
         if (event.action === 'defend') this.displayed.combatants[event.actor].guarding = true;
         this.log(`${name(event.actor)}${event.action === 'defend' ? '采取防御' : `使用${event.action === 'skill' ? skillName(event.skillId!) : '普通攻击'}`}`);
@@ -157,6 +250,11 @@ export class BattleUI {
       case 'phase': {
         this.displayed.phase = event.phase;
         Object.assign(this.displayed.combatants.enemy, {hp:event.hp,maxHp:event.maxHp,guarding:false,statusTurns:{},buffs:{}});
+        const stage = this.displayed.campaign?.phases[event.phase - 1];
+        if (stage) {
+          this.log(stage.name + ' · ' + stage.hint);
+          break;
+        }
         this.log('灯罩破碎，暗幕垂落。点燃火柴，或在轮数为三的倍数时循双响攻击。剪灭星火只可施放一次。'); break;
       }
       case 'light':
@@ -193,6 +291,29 @@ export class BattleUI {
 
   private render(): void { this.renderCards(); this.renderControls(); }
 
+  private renderEncounter(): void {
+    const state = this.displayed;
+    const campaign = state.campaign!;
+    const stage = campaign.phases[state.phase - 1];
+    const shadow = requiresMatch(state);
+    this.root.classList.toggle('kane-shadow', shadow);
+    this.root.classList.toggle('kane-dawn', campaign.matchLit);
+    if (stage) {
+      this.root.querySelector('.battle-header .eyebrow')!.textContent = stage.name;
+      this.root.querySelector('.phase-help')!.textContent = state.encounterId === 'kane' && state.phase === 2 && campaign.matchLit
+        ? '她还握着你的手。黑暗已散，凯恩可以被击中了。' : stage.hint;
+    }
+    const preview = this.root.querySelector<HTMLElement>('.move-preview')!;
+    preview.hidden = this.busy || Boolean(state.result);
+    if (preview.hidden) return;
+    const move = getEnemyAction({ ...state, currentActor: 'enemy' });
+    const name = move.type === 'skill' ? state.skills.find(skill => skill.id === move.skillId)!.name
+      : move.type === 'attack' ? '普通攻击' : '防御';
+    const stones = state.encounterId === 'greed' ? ' · 存石 ' + campaign.stones : '';
+    preview.textContent = state.encounterId === 'faceless' && state.phase === 2
+      ? '镜中回声 · 模仿伤害技能' : '敌方意图　' + name + stones;
+  }
+
   private renderCards(): void {
     for (const actor of ['player', 'enemy'] as const) {
       const fighter = this.displayed.combatants[actor];
@@ -221,30 +342,43 @@ export class BattleUI {
       this.root.querySelector('.battle-header .eyebrow')!.textContent = this.displayed.phase === 1 ? '第一幕 · 空灯罩' : light > 0 ? `第二幕 · 火光 ${light} 轮 · 灯芯显露` : this.displayed.round % 3 === 0 ? '第二幕 · 剪刀双响 · 灯芯显露' : '第二幕 · 暗幕 · 每第三轮灯芯显露';
     }
     const actor = this.displayed.currentActor && this.displayed.combatants[this.displayed.currentActor].name;
+    if (this.displayed.campaign) this.renderEncounter();
     this.root.querySelector('.battle-turn')!.textContent = `第 ${this.displayed.round} 轮 · ${this.displayed.result ? '战斗结束' : `${actor}行动${this.busy ? ' · 结算中' : ''}`}`;
   }
 
   private renderControls(): void {
     const disabled = this.busy || Boolean(this.displayed.result);
     this.root.querySelectorAll<HTMLButtonElement>('.basic-actions button').forEach((button) => { button.disabled = disabled; });
+    if (this.displayed.campaign) {
+      const light = this.root.querySelector<HTMLButtonElement>('[data-action="ignite"]');
+      if (light) light.hidden = !requiresMatch(this.displayed);
+      const attack = this.root.querySelector<HTMLButtonElement>('[data-action="attack"]')!;
+      const locked = lockedMove(this.displayed) === 'attack';
+      attack.disabled = disabled || locked;
+      attack.querySelector('small')!.textContent = locked ? '猎人封锁了攻击' : '恢复 1 MP';
+    }
     this.root.querySelector<HTMLElement>('.basic-actions')!.hidden = this.skillsOpen || this.itemsOpen;
     const skills = this.root.querySelector<HTMLElement>('.skill-actions')!;
     skills.hidden = !(this.skillsOpen || this.itemsOpen);
     skills.replaceChildren();
     if (this.itemsOpen) {
       for (const category of categories) {
+        const entries = items.filter(item => item.category === category && (!this.displayed.campaign || this.displayed.bag[item.id] > 0));
+        if (!entries.length) continue;
         const heading = document.createElement('strong'); heading.className = 'bag-heading'; heading.textContent = category; skills.append(heading);
-        for (const item of items.filter(entry => entry.category === category)) {
+        for (const item of entries) {
           const button = document.createElement('button'); button.type = 'button'; button.className = 'start-button'; button.dataset.itemId = item.id;
           const reason = getItemBlockReason(this.displayed, item.id);
           button.disabled = disabled || Boolean(reason); button.textContent = `${item.name} ×${this.displayed.bag[item.id] ?? 0}`;
+          if (this.displayed.campaign) button.prepend(this.itemIcon(item.id));
           const detail = document.createElement('small');
           detail.textContent = [item.target === 'field' ? '战场' : item.target === 'enemy' ? '对手' : '自身', item.description, reason].filter(Boolean).join(' · ');
           button.append(detail); skills.append(button);
         }
       }
+      if (!skills.childElementCount) skills.textContent = '背包空了。';
     } else if (this.skillsOpen) for (const id of this.displayed.combatants.player.skillIds) {
-      const definition = this.displayed.skills.find((s) => s.id === id)!;
+      const definition = this.displayed.campaign?.skillBoosts[id] ?? this.displayed.skills.find((s) => s.id === id)!;
       const status = this.displayed.statuses.find((s) => s.id === definition.statusId);
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'start-button'; button.dataset.skillId = id;

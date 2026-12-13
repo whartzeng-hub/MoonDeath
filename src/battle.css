@@ -1,0 +1,246 @@
+/* The stage occupies the middle 47% of the viewport. Menus grow upward above the log. */
+.battle-ui.campaign {
+  --brass: #dec18c;
+  --ink: #0b151d;
+  --stone: #a3b9ba;
+  padding: 0;
+  color: #f3ebdc;
+  background:
+    linear-gradient(to bottom, #08101bea 0%, transparent 24%, transparent 56%, #060d14dd 78%, #050d14 100%),
+    radial-gradient(ellipse, transparent 42%, #04091066);
+  transition: background-color 700ms ease-out;
+}
+.battle-ui.campaign.kane-shadow {
+  background-color: #05040ccf;
+  box-shadow: inset 0 0 22vw #03010a;
+}
+.battle-ui.campaign.kane-dawn {
+  background-color: #c575210c;
+  box-shadow: inset 0 0 8vw #ffb16e22;
+}
+.battle-ui.campaign.soul-scene { visibility: hidden; }
+.still .battle-ui.campaign { transition: none; }
+.battle-ui.campaign .battle-header {
+  position: absolute;
+  inset: 3.8% 32% auto;
+  display: block;
+  text-align: center;
+  text-shadow: 0 2px 5px #000;
+}
+.campaign .battle-header .eyebrow {
+  margin: 0 0 .65em;
+  color: var(--brass);
+  font: 14px "SimSun", serif;
+  letter-spacing: .45em;
+  text-indent: .45em;
+}
+.campaign .battle-header h1 {
+  font-size: clamp(20px, 3.4vh, 36px);
+  letter-spacing: .13em;
+  text-indent: .13em;
+  color: #fff6df;
+}
+.campaign .battle-turn { color: #c1cdca; }
+.campaign .fighter-card {
+  top: 5%;
+  width: 26%;
+  transform: none;
+  text-align: left;
+  text-shadow: 0 2px 4px #000;
+}
+.campaign .player-card { left: 5%; }
+.campaign .enemy-card { left: auto; right: 5%; text-align: right; }
+.campaign .fighter-card h2 {
+  letter-spacing: .07em;
+  font-size: clamp(14px, 2.3vh, 22px);
+  color: #f2dfbf;
+  font-weight: bold;
+}
+.campaign .fighter-card .hp-label {
+  position: absolute;
+  top: .25em;
+  right: 0;
+  margin: 0;
+  font: clamp(13px, 1.9vh, 18px) Georgia, serif;
+}
+.campaign .enemy-card .hp-label { right: auto; left: 0; }
+.campaign .hp-track {
+  margin-block: 10px 6px;
+  background: #142029;
+  height: max(7px, 1vh);
+  outline: 1px solid #b7bf9966;
+  outline-offset: 2px;
+}
+.campaign .player-card .hp-fill { background: linear-gradient(to right, #47817d, #acdac0); }
+.campaign .enemy-card .hp-fill { background: linear-gradient(to left, #944c52, #e3a787); transform-origin: right; }
+.campaign .fighter-uses { font: 14px Georgia, serif; color: #96cfd4; }
+.campaign .status-list {
+  margin-block: 11px 5px;
+  font-size: 13px;
+  color: #f1d7af;
+  letter-spacing: .08em;
+}
+.campaign .battle-intent {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(25vw, 340px);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  text-shadow: 0 1px 6px #01050b;
+}
+.campaign .move-preview {
+  padding: 10px 5px;
+  background: linear-gradient(to right, transparent, #0a1724de 16% 84%, transparent);
+  color: #f7dcaf;
+  letter-spacing: .08em;
+  font: 16px SimSun, serif;
+}
+.campaign .phase-help {
+  font: 14px/1.85 "Microsoft YaHei", sans-serif;
+  color: #edf0de;
+  text-wrap: pretty;
+}
+.campaign .battle-allies {
+  position: absolute;
+  display: flex;
+  gap: 14px;
+  left: 5%;
+  bottom: 28%;
+  pointer-events: auto;
+}
+.campaign .battle-allies div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f0e4c6;
+  font-size: 13px;
+  text-shadow: 0 2px 5px #000;
+}
+.campaign .battle-allies img {
+  width: clamp(30px,5vh,54px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: 50%;
+  border: 1px solid #ddc99b;
+  background: #152130;
+}
+.battle-ui.campaign .battle-bottom {
+  left: 5%;
+  right: 5%;
+  bottom: 4%;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 3vw;
+  border-top: 1px solid #dfcc973b;
+  align-items: end;
+  padding-top: 2vh;
+}
+.battle-ui.campaign .battle-prompt { font: 15px SimSun, serif; letter-spacing: .17em; color: var(--brass); }
+.battle-ui.campaign .battle-help { font-size: 12px; color: var(--stone); margin-top: 1.8vh; }
+.battle-ui.campaign .battle-journal { border-color: #dfcc973b; padding-left: 2vw; }
+.campaign .battle-journal .eyebrow { font-size: 13px; color: var(--brass); margin: 0 0 1vh; }
+.campaign .battle-log { height: 13vh; font-size: 13px; line-height: 1.75; color: #b4c3be; }
+.campaign .battle-log li:last-child { color: #ffeabd; }
+.campaign .basic-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.campaign .battle-controls .start-button {
+  border: 1px solid #8193876b;
+  background: linear-gradient(160deg, #233b43ea, #10212aee);
+  min-width: 0;
+  margin: 0;
+  gap: 6px;
+  padding: clamp(9px, 1.8vh, 20px) 12px;
+  font-size: clamp(14px, 1.9vh, 19px);
+  color: #eee9d9;
+  text-align: left;
+}
+.campaign .battle-controls button small { color: #bdcdcb; font-size: 12px; }
+.campaign .battle-controls .start-button:is(:hover, :focus-visible):enabled {
+  outline: none;
+  border-color: var(--brass);
+  background: linear-gradient(145deg,#493b29,#192c30);
+  box-shadow: inset 3px 0 var(--brass);
+}
+.campaign .battle-controls .start-button[data-action="ignite"] {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: .8em;
+  padding: 8px;
+  border-color: #efbe74;
+  background: linear-gradient(110deg, #6f3621, #2d211f);
+  color: #ffe1a1;
+  animation: flame-pulse 1.4s ease-in-out infinite alternate;
+}
+.campaign .battle-controls .start-button img {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+}
+.campaign .skill-actions .start-button[data-item-id] {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  grid-template-rows: auto 1fr;
+}
+.campaign .skill-actions .start-button[data-item-id] img { grid-row: 1 / 3; }
+.campaign .skill-actions .start-button[data-item-id] small { grid-column: 2; }
+.still .campaign .battle-controls .start-button[data-action="ignite"] { animation: none; }
+.campaign .battle-controls .skill-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-height: 42vh;
+  overflow-y: auto;
+  padding: 10px;
+  background: #071620f7;
+  border: 1px solid #ad996854;
+  scrollbar-color: #c6b384 #13262d;
+}
+.campaign .skill-actions .bag-heading { grid-column: 1 / -1; color: var(--brass); }
+.campaign .skill-actions .start-button { padding: 10px; font-size: 14px; line-height: 1.4; }
+.campaign .skill-actions .text-button {
+  position: sticky;
+  bottom: 0;
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--brass);
+  background: #101b20;
+  padding: 10px;
+}
+.campaign .battle-result {
+  border: 1px solid #d1bd83a3;
+  outline: 1px solid #d1bd835e;
+  outline-offset: -8px;
+  width: min(460px, 92vw);
+  background: radial-gradient(ellipse at top, #223844, #0b1720 87%);
+  padding: 42px 32px;
+}
+.campaign .battle-result .eyebrow { color: var(--brass); font-size: 13px; }
+.campaign .battle-result h2 { color: #f1e3be; padding-left: .2em; }
+.campaign .battle-result .final-hp { font-size: 14px; line-height: 1.8; }
+.campaign .battle-result button { font-size: 15px; color: var(--brass); border-color: var(--brass); }
+@keyframes flame-pulse { from { box-shadow: 0 0 4px #f3a75555; } to { box-shadow: 0 0 24px #f3a75577; } }
+@media (prefers-reduced-motion: reduce) {
+  .campaign .battle-controls .start-button[data-action="ignite"] { animation: none; }
+}
+@media (max-width: 960px), (max-height: 625px) {
+  .campaign .battle-controls .start-button { padding: 9px; gap: 4px; font-size: 13px; }
+  .campaign .battle-controls button small { font-size: 11px; }
+  .campaign .fighter-card .hp-label { position: static; margin-top: 4px; }
+  .campaign .battle-header h1 { font-size: 19px; }
+  .campaign .battle-controls .skill-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .campaign .phase-help, .campaign .move-preview { font-size: 12px; }
+  .campaign .battle-intent { width: 30%; }
+  .campaign .battle-log { font-size: 12px; }
+  .campaign .battle-allies { bottom: 31%; }
+}
+@media (max-width: 720px) {
+  .battle-ui.campaign .battle-bottom { grid-template-columns: 1fr; }
+  .campaign .battle-journal { display: none; }
+  .campaign .battle-allies { bottom: 27%; }
+  .campaign .battle-header h1 { font-size: 16px; }
+  .campaign .fighter-card h2 { font-size: 13px; }
+  .campaign .battle-intent { top: 44%; width: 34%; }
+  .campaign .battle-controls button small { display: none; }
+  .campaign .battle-turn, .campaign .fighter-uses, .campaign .status-list { font-size: 11px; }
+}
