@@ -2,15 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chapterMap, regions } from '../src/data/map-assets.ts';
+import { route } from '../src/world/route.ts';
 
 const events = {
   'moonlit-garden': ['old-well', 'west-marker', 'test-npc', 'rest'],
   winter: ['bakery', 'guardian', 'lamp', 'winter', 'door', 'sled', 'rest', 'foe'],
   wolf: ['straw', 'wood', 'brick', 'wolf', 'chain', 'rest', 'foe'],
-  sea: ['jingwei', 'stones', 'greed', 'nest', 'rest', 'foe'],
+  sea: ['jingwei', 'stones', 'greed', 'nest', 'drift', 'rest', 'foe'],
   palace: ['letter', 'statue', 'mermaid', 'chest', 'pearl', 'rest', 'foe'],
   red: ['red', 'ribbon', 'fence', 'hunter', 'choice', 'basket', 'rest', 'foe'],
-  mirror: ['alice', 'past', 'future', 'faceless', 'tea', 'rest', 'foe'],
+  mirror: ['alice', 'past', 'future', 'faceless', 'tea', 'reflection', 'rest', 'foe'],
   death: ['wrist', 'record', 'lock', 'kane', 'window', 'rest'],
 };
 
@@ -46,6 +47,25 @@ for (const [index, [key]] of regions.entries()) {
   const asset = chapterMap(index);
   const map = JSON.parse(publicFile(asset.file));
   const layers = Object.fromEntries(map.layers.map(layer => [layer.name, layer]));
+  const secretId = { sea: 'drift', mirror: 'reflection' }[key];
+  if (secretId) {
+    test(key + ' secret has a reversible path across the concealed ledge', () => {
+      const secret = layers.Interactions.objects.find(area => area.name === secretId);
+      assert.equal(secret.type, 'secret');
+      const target = { x: secret.x + secret.width / 2, y: secret.y + secret.height / 2 };
+      const [spawn] = layers.Spawns.objects;
+      for (const [start, end] of [[spawn, target], [target, spawn]]) {
+        const path = route(start, end, layers.Collision.objects,
+          map.width * map.tilewidth, map.height * map.tileheight);
+        const last = path.at(-1);
+        assert.ok(last && Math.hypot(last.x - end.x, last.y - end.y) <= 18);
+        assert.ok(path.some(({ x, y }) => {
+          const index = Math.floor(y / map.tileheight) * map.width + Math.floor(x / map.tilewidth);
+          return !layers.Paths.data[index] && layers.GroundDetails.data[index];
+        }));
+      }
+    });
+  }
   test(key + ' loads its own sheet and every tile has a valid frame', () => {
     const sheet = map.tilesets[0];
     const png = publicFile(asset.image);

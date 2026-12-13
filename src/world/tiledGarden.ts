@@ -24,6 +24,7 @@ export interface GardenExit {
 export interface TiledGarden {
   map: Phaser.Tilemaps.Tilemap;
   obstacles: Phaser.Physics.Arcade.StaticGroup;
+  walls: {x:number;y:number;width:number;height:number}[];
   spawn: Phaser.Math.Vector2;
   interactions: GardenInteraction[];
   exits: GardenExit[];
@@ -113,6 +114,7 @@ export function createTiledMap(scene: Phaser.Scene, asset: TiledMapAsset, spawnI
   return {
     map,
     obstacles,
+    walls: collisionObjects.map(o => rectangleFrom(o, o.name)),
     spawn: new Phaser.Math.Vector2(spawnObject.x, spawnObject.y),
     interactions,
     exits,

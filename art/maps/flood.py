@@ -4,15 +4,19 @@ REEF = colors('10152b 152442 22445a 2d6c80 69a9b4 b6d5ce')
 AZURE = '#7de4e9'
 
 
-def platform(m, rectangles, palace=False):
+def platform(m, rectangles, palace=False, hidden=()):
     land = set()
     for x,y,w,h in rectangles:
         land.update((u,v) for u in range(x,x+w) for v in range(y,y+h))
+    # Hidden ledges use hand-painted hints in place of the regular stone floor.
+    walkable = land.copy()
+    for x, y, w, h in hidden:
+        walkable.update((u, v) for u in range(x, x+w) for v in range(y, y+h))
     # Water collisions follow the contour of the stone, not its highlights.
     for y in range(m.h):
         start = None
         for x in range(m.w+1):
-            if (x,y) in land or x==m.w:
+            if (x,y) in walkable or x==m.w:
                 if start is not None:
                     m.block(start,y,x-start,1)
                     start = None
@@ -90,6 +94,27 @@ def stones(m,x,y):
     m.stamp(s,x,y)
 
 
+def tidal_pass(m):
+    # Two submerged tiles lead west from the first fork, then north to the cove.
+    d = ImageDraw.Draw(m.layers['GroundDetails'])
+    for x, y in ((87,246),(77,243),(68,247),(58,242),(56,232),(53,222),(55,211)):
+        d.ellipse((x-4,y-2,x+3,y+1), fill=REEF[2])
+        d.arc((x-4,y-3,x+3,y), 0, 170, fill=REEF[5])
+        d.point((x+4,y-3), fill=AZURE)
+    for x, y in ((46,226),(67,235),(75,254),(43,249)):
+        d.arc((x-7,y-4,x+7,y+1), 5, 155, fill=REEF[4])
+    bottle = paper(24,32)
+    d = ImageDraw.Draw(bottle)
+    d.polygon([(14,8),(20,11),(17,16),(18,21),(12,29),(4,24),(9,15),(12,14)],
+              fill='#1b6f75', outline='#a6e8dc')
+    d.line((8,22,13,16,15,18,10,25),fill=LIGHT,width=2)
+    d.line((14,9,20,13),fill='#d75342',width=4)
+    d.line((18,8,21,10),fill='#f89765',width=2)
+    m.stamp(bottle,3.5,6.05)
+    m.glow(3.5,5.6,1.25,AZURE,75)
+    m.add('Interactions','drift','secret',2.5,4.5,2,2)
+
+
 def sea():
     m = Board('sea',43,32,'0e1c34 102944 133350 1b4862 28677d','484152 645463 7c6d70 a88c7e d5bd94',41)
     m.base('water')
@@ -100,7 +125,7 @@ def sea():
                 (14,23,10,3),(21,20,3,3),(21,20,10,3),(28,10,3,10),(28,15,8,3),
                 (19,15,9,3),(28,7,7,4),(30,4,8,5),(32,0,3,4),(38,5,3,19),
                 (34,20,4,3),(27,25,10,3),(34,22,3,4),(16,28,14,2),
-                (26,23,2,5),(35,13,3,3)])
+                (26,23,2,5),(35,13,3,3)], hidden=[(3,14,2,2)])
     # Landmarks and chalk arrows encode a more direct route.
     for x,y in ((4,22),(11,26),(4,10),(18,23),(25,21),(27,15),(39,19),(8,6),(16,11)):
         coral(m,x,y,int(x)%2)
@@ -122,6 +147,7 @@ def sea():
     m.stamp(nest,21.5,5.9)
     bench(m,22,25)
     arch(m,33.5,4.5,REEF)
+    tidal_pass(m)
     for event,x,y in (('jingwei',6,24),('stones',15,18),('greed',33,6),('nest',21,5),
                       ('rest',22,24),('foe',29,15)):
         m.event(event,x,y)

@@ -89,6 +89,36 @@ def tea(m,x,y):
     m.stamp(s,x,y)
 
 
+def looking_glass(m):
+    # A silver stair emerges from the western edge of the moon mirror.
+    d = ImageDraw.Draw(m.layers['GroundDetails'])
+    for i in range(9):
+        y = 136 - 7*i
+        x = 65 + i%2*3
+        d.line((x,y,x+18,y), fill=MAUVE[2], width=3)
+        d.line((x+1,y-1,x+7,y-1), fill='#9aaecb')
+        d.line((x+9,y-1,x+17,y-1), fill=MAUVE[3])
+        d.point((x+21,y), fill=LIGHT)
+    for i in range(3):
+        d.ellipse((47+i*3,33+i*3,128-i*3,79-i*3),
+                  fill=MAUVE[1],outline=[MAUVE[3],MAUVE[2],MAUVE[4]][i])
+    for x in range(61,120,12):
+        d.line((x,54,x+5,48), fill=MAUVE[2])
+    d.ellipse((90,50,100,59), outline=GOLD, width=2)
+    d.polygon([(76,61),(80,47),(92,47),(96,61)],fill='#b7b4ce',outline=MAUVE[5])
+    d.line((82,49,79,58),fill=LIGHT, width=2)
+    d.line((75,61,97,61),fill=GOLD, width=2)
+    d.line((79,45,93,45),fill=LIGHT)
+    d.line((80,66,89,69,99,66),fill=MAUVE[4])
+    m.glow(5.5,3.5,1.9,'#a8c7ff',79)
+    # Faint mirrored bars across the stair partially veil the path.
+    d = ImageDraw.Draw(m.layers['Foreground'])
+    for x,y in ((63,93),(73,81),(79,122),(85,98)):
+        d.polygon([(x,y),(x+5,y-3),(x+12,y+18),(x+11,y+23)],fill=rgba('#b6d7ff',76))
+        d.line((x,y,x+8,y+19),fill=rgba('#e1f2ff',117))
+    m.add('Interactions','reflection','secret',4.5,2.5,2,2)
+
+
 def mirror():
     m = Board('mirror',41,29,'100f21 131127 17132c 37203e 57406a','251934 342544 3e3053 594069 9c6695',93)
     m.base('stone')
@@ -96,7 +126,8 @@ def mirror():
     m.spawn(20,25)
     m.add('Exits','next','exit',19,0,3,2,destination='death')
     platform(m,[(17,0,7,27),(14,20,13,5),(12,11,17,9),(4,8,8,9),(29,8,8,9),
-                (4,17,4,6),(8,20,6,3),(33,17,4,6),(27,20,6,3),(14,4,13,7)], True)
+                (4,17,4,6),(8,20,6,3),(33,17,4,6),(27,20,6,3),(14,4,13,7)],
+             True, hidden=[(4,5,2,3),(3,2,5,3)])
     dial(m,20.5,15.5,118)
     for x in (7.5,33.5):
         mirror_frame(m,x,13.2,x>20)
@@ -108,6 +139,7 @@ def mirror():
     tea(m,6.5,22.4)
     bench(m,34.5,22.4)
     arch(m,20.5,4.35,MAUVE)
+    looking_glass(m)
     for event,x,y in (('alice',20,20),('past',7,14),('future',33,14),('faceless',20,7),
                       ('tea',6,22),('rest',34,22),('foe',20,15)):
         m.event(event,x,y)
