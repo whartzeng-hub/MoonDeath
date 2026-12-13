@@ -61,7 +61,6 @@ def wolves():
     m.roadline([(7,27),(6,21),(7,19),(17,19),(19,21),(30,21),(33,17),(33,13),
                 (25,13),(23,11),(26,8),(29,7),(29,0)],1.2)
     m.roadline([(13,19),(12,10),(6,8),(4,5)],.73)
-    m.roadline([(14,13),(19,12),(20,8),(23,5)],.67)
     m.roadline([(27,21),(26,26),(21,26)],.63)
     m.finish_road('dirt')
     for x,y,kind in ((7.5,19,'straw'),(19.5,21,'wood'),(33.5,13,'brick')):
@@ -84,6 +83,18 @@ def wolves():
         flowers(m,x,y,4,2,MOSS,colors('ae7d58 928967 845246'),10)
     bench(m,24.5,22.9)
     forest(m,MOSS,29)
+    # Two turrets and a crenellated curtain wall around the open arch.
+    for x in (25.8,33.2):
+        tower=paper(72,99)
+        d=ImageDraw.Draw(tower)
+        d.rectangle((6,37,65,98),fill=ROCK[1],outline=ROCK[0])
+        d.polygon([(1,41),(36,3),(70,41)],fill='#63192b',outline=GOLD)
+        for y in (49,73):
+            for a in (15,32,49):
+                d.rectangle((a,y,a+5,y+16),fill=ROCK[0],outline=ROCK[3])
+                d.line((a+2,y+3,a+2,y+12),fill='#d77949')
+        m.stamp(tower,x,5.4)
+        m.block(x-1.75,1,3.5,4.15)
     arch(m,29.5,4.5,WOOD)
     for event,x,y in (('straw',7,19),('wood',19,21),('brick',33,13),('wolf',29,6),
                       ('chain',4,5),('rest',24,22),('foe',18,12)):

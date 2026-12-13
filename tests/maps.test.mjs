@@ -5,14 +5,14 @@ import { chapterMap, regions } from '../src/data/map-assets.ts';
 import { fits, route } from '../src/world/route.ts';
 
 const events = {
-  'moonlit-garden': ['old-well', 'west-marker', 'test-npc', 'rest'],
-  winter: ['bakery', 'guardian', 'lamp', 'winter', 'door', 'sled', 'rest', 'foe'],
+  'moonlit-garden': ['old-well', 'west-marker', 'test-npc', 'rest','foe'],
+  winter: ['bakery', 'guardian', 'lamp', 'winter', 'door','desk','mittens','frost-pane', 'sled', 'rest', 'foe'],
   wolf: ['straw', 'wood', 'brick', 'wolf', 'chain', 'rest', 'foe'],
-  sea: ['jingwei', 'stones', 'greed', 'nest', 'drift', 'rest', 'foe'],
+  sea: ['jingwei', 'stones', 'greed', 'nest','shell','tidebell', 'drift', 'rest', 'foe'],
   palace: ['letter', 'statue', 'mermaid', 'chest', 'pearl', 'rest', 'foe'],
   red: ['red', 'ribbon', 'fence', 'hunter', 'choice', 'basket', 'rest', 'foe'],
   mirror: ['alice', 'past', 'future', 'faceless', 'tea', 'reflection', 'rest', 'foe'],
-  death: ['wrist', 'record', 'lock', 'kane', 'window', 'rest'],
+  death: ['wrist', 'record', 'lock', 'kane', 'window', 'rest','foe'],
 };
 
 const publicFile = path => readFileSync(new URL('../public/' + path, import.meta.url));

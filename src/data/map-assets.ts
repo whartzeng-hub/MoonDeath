@@ -11,7 +11,7 @@ export const regions = [
   ['death', '死亡', '终章'],
 ] as const;
 
-export function chapterMap(index: number): TiledMapAsset {
-  const key = regions[index][0];
+export function chapterMap(index: number,inside=false): TiledMapAsset {
+  const key = inside ? "hearth" : regions[index][0];
   return { key, file: `assets/maps/${key}.tmj`, tileset: key, image: `assets/maps/${key}.png` };
 }

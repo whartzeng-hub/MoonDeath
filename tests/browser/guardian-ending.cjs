@@ -48,8 +48,6 @@ async function run() {
       return lines.join('');
     }
     async function enter() {
-      await el('#objective[data-goal="guardian"]').waitFor();
-      await click('#interaction-prompt[data-event="guardian"]');
       assert.match(await readLines(), /别再走近/);
       await el('[data-encounter="guardian"]').waitFor();
       await ready();
@@ -77,17 +75,15 @@ async function run() {
       await click('#close-journal');
       await enter();
       assert.equal(await el('.player-card .hp-label').textContent(), '72 / 72 HP');
-      for (let i = 0; i < 4 && !await result.count(); i++) {
-        await click('[data-action="skills"]');
-        await click('[data-skill-id="rhyme"]');
+      for (let i = 0; i < 9 && !await result.count(); i++) {
+        await click('[data-action="attack"]');
         await ready();
       }
       assert.equal(await result.innerText(), '围巾垂落');
       assert.equal(await el('.enemy-card .hp-label').textContent(), '34 / 68 HP');
       await click('#return-garden');
       assert.match(await readLines(), /我可以牵一下你的手吗/);
-      await el('#objective[data-goal="lamp"]').waitFor();
-      assert.match(await el('#vitals').textContent(), /火柴 Ⅰ{4}/);
+      assert.match(await el('#vitals').getAttribute('title'), /火柴 Ⅰ{4}/);
       await click('#open-menu');
       assert.match(await el('#journal').innerText(), /同行\s+卖火柴的小女孩/);
       assert.deepEqual(errors, []);

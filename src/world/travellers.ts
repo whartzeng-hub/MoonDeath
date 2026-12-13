@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { actorArt } from '../data/actors';
 import { eventFor } from '../data/tales';
-import { done, goal, type Progress } from '../story/progress';
+import { done, type Progress } from '../story/progress';
 import type { TiledGarden } from './tiledGarden';
 import type { Point } from './route';
 import { settings } from '../audio';
@@ -28,6 +28,7 @@ export class Travellers {
       dust.destroy();
     }
     const snow = chapter === 1;
+    if(!garden.enemies.length) return;
     const light = [0xbfffe0,0xd4efff,0xffd790,0xffedbd,0xb2f6ee,0xff7661,0xeca9ef,0xffffff];
     const particles = scene.add.particles(0,0,'mote',{
       x:{min:0,max:garden.map.widthInPixels}, y:{min:0,max:garden.map.heightInPixels},
@@ -46,13 +47,12 @@ export class Travellers {
       mark.destroy();
     });
     this.markers = [];
-    const wanted = goal(run);
     for (const area of this.garden.interactions) {
       const id = area.id;
-      if (done(run,id) || area.kind === 'secret') continue;
+      if (done(run,id) || area.kind === 'secret' || run.inside) continue;
       const event = eventFor(run.chapter,id);
       const x = area.x + area.width/2, y = area.y + area.height/2;
-      if (event.actor && (wanted === id || !event.fight) && !(id === 'choice' && !done(run,'hunter'))) {
+      if (event.actor && !event.fight && !(id === 'choice' && !done(run,'hunter'))) {
         const npc = sprite(this.scene,event.actor,x,y-14);
         if (id === 'test-npc') {
           npc.setAlpha(.52);
@@ -60,26 +60,20 @@ export class Travellers {
         }
         this.markers.push(npc);
       }
-      const mark = wanted === id ? '✦' : id === 'foe' ? '⚔' : id === 'rest' ? '☾' : '◇';
-      const icon = this.scene.add.text(x,y-(event.actor ? 84 : 32),mark,{
-        fontFamily:'Georgia, "Segoe UI Symbol", serif', fontSize:wanted === id ? '28px' : '21px',
-        color:wanted === id ? '#ffe69d' : id === 'foe' ? '#ffab97' : '#c2ebe6',stroke:'#102035',strokeThickness:4,
-      }).setOrigin(.5).setDepth(300001);
-      this.markers.push(icon);
-      if (settings.motion && id === wanted) this.scene.tweens.add({
-        targets:icon,y:icon.y-6,yoyo:true,repeat:-1,duration:850,ease:'Sine.inOut',
-      });
-    }
-    if (!wanted && run.chapter < 7) {
-      const gate = this.garden.exits.find(area => area.destination)!;
-      this.markers.push(this.scene.add.text(gate.x+gate.width/2,gate.y+gate.height/2,'✦',{
-        fontSize:'32px',color:'#ffe69d',stroke:'#152233',strokeThickness:4,
-      }).setOrigin(.5).setDepth(300001));
     }
     if (this.group.map(n => n.name).join() === run.allies.join()) return;
     this.group.forEach(member => member.destroy());
-    this.group = run.allies.map(id => sprite(this.scene,id,player.x,player.y).setName(id));
+    this.group = run.allies.map(id => sprite(this.scene,id,player.x,player.y).setName(id).setVisible(false));
     this.trail = [];
+  }
+
+  byHearth(player:Point) {
+    const child=this.group.find(n=>n.name==='girl');
+    if(!child)return;
+    const hearth=this.garden.interactions.find(o=>o.id==='door')!;
+    const x=hearth.x+hearth.width/2;
+    child.setVisible(true).setOrigin(.5,.5).setAngle(-90)
+      .setPosition(x+(player.x<x?32:-32),hearth.y+hearth.height/2).setDepth(250000);
   }
 
   follow(player: Point) {
@@ -90,6 +84,8 @@ export class Travellers {
     if (this.trail.length > 50) this.trail.pop();
     this.group.forEach((member,i) => {
       const step = this.trail[Math.min((i+1)*10,this.trail.length-1)];
+      const ahead=i?this.group[i-1]:player;
+      member.setVisible(Math.hypot(step.x-ahead.x,step.y-ahead.y)>23 && Math.hypot(step.x-player.x,step.y-player.y)>21);
       member.setFlipX(step.x < member.x).setPosition(step.x,step.y).setDepth(step.y*100-10);
     });
   }

@@ -28,6 +28,8 @@ export interface TiledGarden {
   walls: {x:number;y:number;width:number;height:number}[];
   spawn: Phaser.Math.Vector2;
   interactions: GardenInteraction[];
+  enemies: (GardenInteraction & {mode:string})[];
+  hazards: GardenInteraction[];
   exits: GardenExit[];
 }
 
@@ -118,6 +120,12 @@ export function createTiledMap(scene: Phaser.Scene, asset: TiledMapAsset, spawnI
     walls: collisionObjects.map(o => rectangleFrom(o, o.name)),
     spawn: new Phaser.Math.Vector2(spawnObject.x, spawnObject.y),
     interactions,
+    enemies: (map.getObjectLayer('Enemies')?.objects??[]).map(o=>({
+      ...rectangleFrom(o,o.name),id:o.name,kind:o.type,dataId:o.name,mode:getProperty(o,'mode')??'guard',
+    })),
+    hazards:(map.getObjectLayer('Hazards')?.objects??[]).map(o=>({
+      ...rectangleFrom(o,o.name),id:o.name,kind:o.type,dataId:o.name,
+    })),
     exits,
   };
 }

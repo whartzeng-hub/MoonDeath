@@ -28,7 +28,7 @@ async function desktop() {
     await p.locator('#conversation[open]').waitFor();
     const toIntroMs = Date.now()-start;
     while(await p.locator('#conversation[open]').count()) await p.keyboard.press('e');
-    await p.locator('#objective:visible').waitFor();
+    await p.locator('#vitals:visible').waitFor();
     const frameSample = await p.evaluate(()=>new Promise(resolve=>{
       const start=performance.now();
       let n=0;
@@ -57,16 +57,18 @@ async function desktop() {
     await p.keyboard.up('w');
     const moved = await manual();
     assert.ok(moved.position.y<after.position.y-8,'W key movement');
-    await click('objective');
-    await p.locator('#interaction-prompt[data-event="old-well"]:visible').waitFor();
+    await p.keyboard.down('ArrowUp');
+    await p.waitForTimeout(2400);
+    await p.keyboard.up('ArrowUp');
+    await p.waitForTimeout(200);
     await p.keyboard.press('e');
     await p.locator('#conversation[open]').waitFor();
     while(await p.locator('#conversation[open]').count()) await p.keyboard.press('Space');
-    await p.locator('#objective[data-goal="exit"]').waitFor();
+    await p.waitForFunction(()=>JSON.parse(localStorage.getItem('moondeath.garden.auto')).flags.includes('old-well'));
     await click('open-menu');
     await click('return-title');
     await click('continue-game');
-    await p.locator('#objective[data-goal="old-well"]').waitFor();
+    await p.locator('#hud:visible').waitFor();
     assert.deepEqual((await manual()).position,moved.position);
     assert.deepEqual(errors,[]);
     console.log({channel,toIntroMs,frameSample,from:before.position,to:moved.position,errors});

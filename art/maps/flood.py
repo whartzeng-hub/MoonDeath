@@ -111,7 +111,6 @@ def tidal_pass(m):
     d.line((14,9,20,13),fill='#d75342',width=4)
     d.line((18,8,21,10),fill='#f89765',width=2)
     m.stamp(bottle,3.5,6.05)
-    m.glow(3.5,5.6,1.25,AZURE,75)
     m.add('Interactions','drift','secret',2.5,4.5,2,2)
 
 
@@ -125,7 +124,9 @@ def sea():
                 (14,23,10,3),(21,20,3,3),(21,20,10,3),(28,10,3,10),(28,15,8,3),
                 (19,15,9,3),(28,7,7,4),(30,4,8,5),(32,0,3,4),(38,5,3,19),
                 (34,20,4,3),(27,25,10,3),(34,22,3,4),(16,28,14,2),
-                (26,23,2,5),(35,13,3,3)], hidden=[(3,14,2,2)])
+                (26,23,2,5),(35,13,3,3),(9,10,2,4),(7,10,3,1),
+                (16,11,3,5),(23,9,3,7),(26,9,2,2),(31,18,7,2),(18,25,2,4),
+                (8,18,4,2),(10,20,2,4),(19,18,2,2),(33,11,2,4)], hidden=[(3,14,2,2)])
     # Landmarks and chalk arrows encode a more direct route.
     for x,y in ((4,22),(11,26),(4,10),(18,23),(25,21),(27,15),(39,19),(8,6),(16,11)):
         coral(m,x,y,int(x)%2)
@@ -194,7 +195,6 @@ def prince(m,x,y):
     d.polygon([(23,3),(29,6),(33,1),(37,5),(43,3),(41,10),(25,10)],fill=WOOD[4], outline=WOOD[2])
     d.line((22,4,31,19,26,30,40,40,40,60,46,69),fill=b)
     m.stamp(s,x,y)
-    m.glow(x,y-4.5,3,AZURE,58)
     m.block(x-1.6,y-4.8,3.2,4.3)
 
 
@@ -210,7 +210,6 @@ def chest(m,x,y):
     d.rectangle((13,9,19,15),fill=GOLD,outline=WOOD[1])
     d.line((16,11,16,13),fill=WOOD[1])
     m.stamp(s,x,y)
-    m.glow(x,y-.5,2,power=95)
 
 
 def palace():
@@ -236,7 +235,6 @@ def palace():
     d.line((1,2,12,11,23,2),fill=WOOD[3])
     d.ellipse((9,6,15,12),fill='#b45456')
     m.stamp(letter,16.5,23.6)
-    m.glow(34.5,26.5,2.4,AZURE,100)
     d = ImageDraw.Draw(m.layers['GroundDetails'])
     d.ellipse((545,417,559,431), fill='#cbaec7',outline='#fffccf')
     d.ellipse((549,418,555,424),fill='#fff6dd')

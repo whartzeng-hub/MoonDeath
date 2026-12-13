@@ -30,8 +30,8 @@ async function audit() {
     await page.locator('#answers button').first().click();
     await page.locator('#portrait').waitFor();
     await page.locator('#portrait').evaluate(image => image.decode());
-    assert.ok([...loaded].some(file => file.endsWith('/actors/traveller-still.png')));
-    assert.ok([...loaded].some(file => file.endsWith('/actors/traveller.png')));
+    assert.ok([...loaded].some(file => file.endsWith('/actors/traveller-female-still.png')));
+    assert.ok([...loaded].some(file => file.endsWith('/actors/traveller-female.png')));
     assert.ok([...loaded].some(file => file.endsWith('/maps/moonlit-garden.png')));
     assert.ok([...loaded].some(file => file.endsWith('/portraits/traveller.png')));
     const firstArt = loaded.size;

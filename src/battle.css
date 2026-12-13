@@ -121,7 +121,7 @@
   width: clamp(30px,5vh,54px);
   aspect-ratio: 1;
   object-fit: cover;
-  object-position: center 25%;
+  object-position: center 40%;
   border-radius: 50%;
   border: 1px solid #ddc99b;
   background: #152130;
@@ -173,6 +173,7 @@
   color: #ffe1a1;
   animation: flame-pulse 1.4s ease-in-out infinite alternate;
 }
+.campaign .battle-allies [data-ally=pigs] img {object-position:center bottom}
 .campaign .battle-controls .start-button img {
   width: 30px;
   height: 30px;

@@ -1,5 +1,5 @@
 // Start from the chapter spawn with a generated save. Walk by canvas clicks,
-// inspect the secret, reload, check the reward and return via the objective.
+// inspect the secret, reload, check the reward and return to the chapter entrance.
 const { chromium } = require(process.env.MOONDEATH_PLAYWRIGHT_PATH || 'playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -24,6 +24,7 @@ async function check(browser, chapter, id, reward) {
     }
     assert.ok(advance(run));
   }
+  run.flags.push('foe-'+chapter,'guard-'+chapter);
   run.position = { x, y };
   const page = await browser.newPage({
     viewport: { width: map.width * map.tilewidth, height: map.height * map.tileheight },
@@ -34,7 +35,6 @@ async function check(browser, chapter, id, reward) {
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) errors.push(response.url()); });
   const locate = selector => page.locator(selector);
-  const prompt = event => locate('#interaction-prompt[data-event="' + event + '"]:visible');
   const shot = async name => {
     if (artifacts) await page.screenshot({ path: path.join(artifacts, channel + '-' + id + '-' + name + '.png') });
   };
@@ -42,11 +42,12 @@ async function check(browser, chapter, id, reward) {
     await page.addInitScript(save => localStorage.setItem('moondeath.garden', JSON.stringify(save)), run);
     await page.goto(url);
     await locate('#continue-game').click();
-    await locate('#objective[data-goal="' + goal(run) + '"]').waitFor();
+    await locate('#hud:visible').waitFor();
+    await page.waitForTimeout(320);
     await page.mouse.click(secret.x + secret.width / 2, secret.y + secret.height / 2);
-    await prompt(id).waitFor();
+    await page.waitForTimeout(9500);
     await shot('discovery');
-    await prompt(id).click();
+    await page.keyboard.press('e');
     await locate('#conversation[open]').waitFor();
     while (await locate('#conversation[open]').count()) await locate('#advance-text').click();
     const found = await page.evaluate(() => JSON.parse(localStorage.getItem('moondeath.garden.auto')));
@@ -55,12 +56,19 @@ async function check(browser, chapter, id, reward) {
     assert.equal(found.journey.bag[reward], (run.journey.bag[reward] || 0) + 1);
     await page.reload();
     await locate('#resume-auto').click();
-    await prompt(id).click();
-    assert.match(await locate('#toast:visible').innerText(), /已调查/);
-    await locate('#objective').click();
-    await prompt(goal(run)).waitFor();
+    await locate('#hud:visible').waitFor();
+    await page.waitForTimeout(350);
+    await page.keyboard.press('e');
+    assert.match(await locate('#toast:visible').innerText(), /旧痕/);
+    await page.mouse.click(x,y);
+    await page.waitForTimeout(9500);
+    await page.keyboard.press('m');
+    await locate('#save-game').click();
+    const back=await page.evaluate(()=>JSON.parse(localStorage.getItem('moondeath.garden')));
+    assert.equal(back.journey.bag[reward],found.journey.bag[reward]);
+    assert.ok(Math.hypot(back.position.x-x,back.position.y-y)<25,JSON.stringify(back.position));
     assert.deepEqual(errors, []);
-    console.log(channel, browser.version(), id, reward, 'saved, restored, returned to', goal(run));
+    console.log(channel, browser.version(), id, reward, 'saved, restored, returned to spawn');
   } catch (error) {
     await shot('error');
     console.log(errors, await locate('body').innerText());

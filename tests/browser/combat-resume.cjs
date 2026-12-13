@@ -22,6 +22,8 @@ async function beforeKane() {
   const map = JSON.parse(readFileSync('public/assets/maps/death.tmj', 'utf8'));
   const trigger = map.layers.flatMap(l => l.objects || []).find(o => o.name === 'kane');
   run.position = { x: trigger.x + trigger.width / 2, y: trigger.y + trigger.height / 2 };
+  run.learned=['rhyme'];
+  run.flags.push('guard-3');
   const data = JSON.stringify(run);
   assert.deepEqual(parseSave(data), run);
   return data;
@@ -64,14 +66,14 @@ async function run() {
     }
     async function load(slot) {
       await el(slot).filter({ hasText: '死亡' }).click();
-      await el('#interaction-prompt[data-event="kane"]:visible').waitFor();
+      await el('#hud:visible').waitFor();
       await click('#open-menu');
       assert.match(await el('#keys').textContent(), /最后一根火柴 · 未点燃/);
       await click('#close-journal');
       assert.deepEqual(errors, []);
     }
     async function enter() {
-      await click('#interaction-prompt');
+      // The guardian of this arena initiates contact.
       assert.match(await dialogue(), /我要回家/);
     }
     async function ignite(keyboard) {

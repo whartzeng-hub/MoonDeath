@@ -168,6 +168,8 @@ class Board:
             self.block(1,0,self.w-2,1)
 
     def export(self):
+        from ecology import furnish
+        furnish(self)
         atlas = {}
         layers = []
         composite = paper(self.w*TILE, self.h*TILE)
@@ -199,7 +201,7 @@ class Board:
                     renderorder='right-down', infinite=False, width=self.w, height=self.h,
                     tilewidth=BASE, tileheight=BASE, nextlayerid=len(layers)+1,
                     nextobjectid=self.serial+1, tilesets=[tileset], layers=layers)
-        (OUTPUT / f'{self.name}.tmj').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        (OUTPUT / f'{self.name}.tmj').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
         if len(sys.argv) > 2:
             target = Path(sys.argv[2])
             target.mkdir(exist_ok=True, parents=True)

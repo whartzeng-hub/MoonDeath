@@ -65,7 +65,6 @@ def mirror_frame(m,x,y,rising):
         d.arc((4,8+i*10,64,84),123,213,fill=MAUVE[5])
     d.polygon([(34,0),(39,6),(34,13),(29,6)],fill=trim,outline=MAUVE[5])
     m.stamp(s,x,y)
-    m.glow(x,y-3.7,2,trim,60)
     m.block(x-1.62,y-4.9,3.24,4.35)
 
 
@@ -110,7 +109,6 @@ def looking_glass(m):
     d.line((75,61,97,61),fill=GOLD, width=2)
     d.line((79,45,93,45),fill=LIGHT)
     d.line((80,66,89,69,99,66),fill=MAUVE[4])
-    m.glow(5.5,3.5,1.9,'#a8c7ff',79)
     # Faint mirrored bars across the stair partially veil the path.
     d = ImageDraw.Draw(m.layers['Foreground'])
     for x,y in ((63,93),(73,81),(79,122),(85,98)):

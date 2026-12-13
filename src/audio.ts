@@ -53,9 +53,10 @@ export function playScore(index: number) {
     updateSettings();
   }
   if (context.state === 'suspended') void context.resume().catch(() => {});
+  clearInterval(timer);
+  if (index===11) return; // The last lines at the cold hearth are unscored.
   part = index;
   step = 0;
-  clearInterval(timer);
   const next = () => {
     if (document.hidden || !settings.music) return;
     const phrase = scores[part];

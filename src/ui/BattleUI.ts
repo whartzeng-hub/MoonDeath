@@ -1,3 +1,4 @@
+import { meters } from './Vitals';
 import { imageUrl } from '../data/media';
 import { getEnemyAction, getSkillBlockReason, lockedMove, requiresMatch } from '../combat/battle';
 import { categories, getItemBlockReason, items } from '../combat/items';
@@ -61,6 +62,7 @@ export class BattleUI {
     for (const card of this.root.querySelectorAll('.fighter-card')) {
       card.innerHTML = '<h2></h2><p class="hp-label"></p><div class="hp-track" role="progressbar" aria-valuemin="0"><span class="hp-fill"></span></div><p class="status-list"></p><p class="fighter-uses"></p>';
     }
+    if (state.campaign) this.root.querySelector('.player-card .hp-track')!.insertAdjacentHTML('afterend','<div class="meters"></div>');
     document.querySelector('#app')!.append(this.root);
     const options = { signal: this.abort.signal };
     this.root.querySelector('[data-action="attack"]')!.addEventListener('click', () => this.send('attack'), options);
@@ -295,14 +297,17 @@ export class BattleUI {
   private renderEncounter(): void {
     const state = this.displayed;
     const campaign = state.campaign!;
+    const hero=state.combatants.player;
+    meters(this.root.querySelector<HTMLElement>('.player-card .meters')!,hero.hp,hero.maxHp,hero.mp,hero.maxMp??0,campaign.insight??0);
     const stage = campaign.phases[state.phase - 1];
+    this.root.dataset.phase=String(state.phase);
     const shadow = requiresMatch(state);
     this.root.classList.toggle('kane-shadow', shadow);
     this.root.classList.toggle('kane-dawn', campaign.matchLit);
     if (stage) {
       this.root.querySelector('.battle-header .eyebrow')!.textContent = stage.name;
       this.root.querySelector('.phase-help')!.textContent = state.encounterId === 'kane' && state.phase === 2 && campaign.matchLit
-        ? '她还握着你的手。黑暗已散，凯恩可以被击中了。' : stage.hint;
+        ? '你记得她手心的温度。黑暗已散，凯恩可以被击中了。' : stage.hint;
     }
     const preview = this.root.querySelector<HTMLElement>('.move-preview')!;
     preview.hidden = this.busy || Boolean(state.result);
@@ -393,6 +398,7 @@ export class BattleUI {
       button.append(description);
       skills.append(button);
     }
+    if(this.skillsOpen && !skills.childElementCount) skills.textContent='还没有读过技能书。';
     const back = document.createElement('button'); back.type = 'button'; back.className = 'text-button'; back.textContent = '返回行动菜单'; back.disabled = disabled;
     skills.append(back);
     this.root.querySelector('.battle-prompt')!.textContent = this.busy ? '正在结算行动…' : this.displayed.result ? '战斗结束' : '请选择行动';

@@ -6,6 +6,9 @@ import type { BattleState, Journey, SkillDefinition, StatusId } from './types';
 
 export interface CampaignOptions {
   chapter: number;
+  observations?:string[];
+  haze?:number;
+  learned?:string[];
   look?: 'male'|'female';
   allies: string[];
   weapon: string;
@@ -57,7 +60,7 @@ export function createCampaignBattle(id: string, journey: Journey, options: Camp
   const { chapter, allies, weapon, charm, lastMatch, flags } = options;
   if (id === 'kane' && chapter !== 7) throw new Error('抵达终章后才能挑战凯恩。');
   if (id === 'kane' && !lastMatch) throw new Error('还缺少她留下的最后一根火柴。');
-  const hero = { ...config.players[0], ...heroStats(chapter, weapon, charm) };
+  const hero = { ...config.players[0], skillIds:options.learned ?? config.players[0].skillIds, ...heroStats(chapter, weapon, charm) };
   const boss = bosses.find((entry) => entry.id === id);
   const encounter = config.encounters.find((entry) => entry.id === id);
   const enemy = config.enemies.find((entry) => entry.id === encounter?.enemyId);
@@ -78,6 +81,7 @@ export function createCampaignBattle(id: string, journey: Journey, options: Camp
   });
   battle.campaign = {
     look:options.look,
+    insight:Math.max(0,(options.observations?.length??0)-(options.haze??0)),
     phases: boss?.phases ?? [],
     allies: [...new Set(allies)].filter((ally): ally is Companion => Object.hasOwn(companions, ally)),
     lastMatch, matchLit: false, stones: flags.includes('stones') ? 1 : 3, playerTurns: 0, enemyTurns: 0,

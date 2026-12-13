@@ -1,10 +1,17 @@
+import { books } from './story/books.ts';
 import { tales } from './data/tales.ts';
 import { gear } from './story/progress.ts';
 import type { Journey } from './combat/types';
 
 export interface GardenSave {
   version: 1;
+  inside?:boolean;
+  outside?:{x:number;y:number};
   chapter?: number;
+  learned?:string[];
+  loose?:Record<string,number>;
+  pages?:string[];
+  haze?:number;
   look?: 'female'|'male';
   journey: Journey;
   collected: boolean;
@@ -25,6 +32,14 @@ export function parseSave(raw: string | null): GardenSave | undefined {
   try {
     const save = JSON.parse(raw) as GardenSave | null;
     if (save?.version !== 1 || typeof save.collected !== 'boolean') return;
+    if (save.inside!==undefined && !save.flags) return;
+    if (save.outside!==undefined && (!save.inside || !Number.isFinite(save.outside.x) || !Number.isFinite(save.outside.y))) return;
+    if (save.haze!==undefined && !isCount(save.haze)) return;
+    if (save.loose!==undefined && (!save.loose || typeof save.loose!=='object' || Array.isArray(save.loose) || !Object.values(save.loose).every(isCount))) return;
+    for (const list of [save.learned,save.pages]) {
+      if (list!==undefined && (!Array.isArray(list)||new Set(list).size!==list.length||!list.every(id=>typeof id==='string'&&Object.hasOwn(books,id)))) return;
+    }
+    if (save.pages?.some(id=>!save.learned?.includes(id))) return;
     if (save.look !== undefined && !['male','female'].includes(save.look)) return;
     if (save.chapter !== undefined && (!isCount(save.chapter) || save.chapter > 7)) return;
     for (const list of [save.flags, save.allies, save.owned]) {
@@ -53,6 +68,7 @@ export function parseSave(raw: string | null): GardenSave | undefined {
           }
         }
       }
+      if (save.inside!==undefined && (typeof save.inside!=='boolean' || (save.inside && (chapter!==1 || !flags.has('winter') || flags.has('door'))))) return;
       if (save.lastMatch !== (flags.has('door') && !flags.has('kane'))) return;
       if (save.allies.includes('girl') !== (flags.has('guardian') && !flags.has('door'))) return;
       if (save.allies.includes('alice') !== (flags.has('alice') && !flags.has('faceless'))) return;
