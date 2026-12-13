@@ -9,6 +9,7 @@ export const characters: Record<string, string> = {
   kane: '凯恩', wolf: '大灰狼', guardian: '雪中的祖母', winter: '冬夜',
 };
 export const actorArt = Object.fromEntries(Object.keys(characters).map(id => [id, {
-  sprite: 'assets/actors/' + id + '.png', origin: [0.5, 0.9375], scale: 2,
+  sprite: 'assets/actors/' + (id === 'traveller' ? 'traveller-still' : id) + '.png',
+  origin: [0.5, 0.9375], scale: 2,
   portrait: 'assets/' + (['guardian','winter'].includes(id) ? 'battle/' : 'portraits/') + id + '.png',
 }]));

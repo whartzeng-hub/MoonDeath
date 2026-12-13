@@ -23,7 +23,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.keys = scene.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT') as Record<string, Phaser.Input.Keyboard.Key>;
   }
 
-  move(analog: Direction, time: number, paused: boolean): void {
+  move(analog: Direction, time: number, paused: boolean): boolean {
     const keyboard = {
       x: Number(this.keys.D.isDown || this.keys.RIGHT.isDown) - Number(this.keys.A.isDown || this.keys.LEFT.isDown),
       y: Number(this.keys.S.isDown || this.keys.DOWN.isDown) - Number(this.keys.W.isDown || this.keys.UP.isDown),
@@ -40,6 +40,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.setDepth(body.bottom * 100 + 100);
     this.shadow.setPosition(this.x, this.y + 1).setDepth(body.bottom * 100 - 10);
     this.setAngle(walking ? Math.sin(time / 95) * 2 : 0);
+    return keyboardActive;
   }
 }
 
