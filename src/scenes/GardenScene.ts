@@ -9,8 +9,11 @@ import type { Journey } from '../combat/types';
 import { collectSupplies } from '../combat/items';
 import { parseCombatConfig } from '../combat/config';
 import { createBattle } from '../combat/battle';
+import { writeSave, type GardenSave } from '../save';
+import { gardenMap } from '../data/map-assets';
 import {
-  createTiledGarden,
+  createTiledMap,
+  preloadTiledMap,
   type GardenExit,
   type GardenInteraction,
   type TiledGarden,
@@ -31,15 +34,22 @@ export class GardenScene extends Phaser.Scene {
   constructor() { super('Garden'); }
 
   preload(): void {
-    this.load.tilemapTiledJSON('moonlit-garden', 'assets/maps/moonlit-garden.json');
-    this.load.image('moonlit-garden-placeholder', 'assets/maps/moonlit-garden-placeholder.png');
+    preloadTiledMap(this, gardenMap);
   }
 
-  create(): void {
+  create(data?: { save?: GardenSave }): void {
     this.inBattle = false;
-    this.garden = createTiledGarden(this);
+    this.activeExit = undefined;
+    this.activeInteraction = undefined;
+    const hero = this.formal.players[0];
+    this.journey = data?.save?.journey ?? { hp: hero.maxHp, mp: hero.maxMp! };
+    this.collected = data?.save?.collected ?? false;
+    this.garden = createTiledMap(this, gardenMap);
     createPlayerTexture(this);
-    this.player = new Player(this, this.garden.spawn.x, this.garden.spawn.y);
+    const savedPosition = data?.save?.position;
+    const position = savedPosition && this.physics.world.bounds.contains(savedPosition.x, savedPosition.y)
+      ? savedPosition : this.garden.spawn;
+    this.player = new Player(this, position.x, position.y);
     this.physics.add.collider(this.player, this.garden.obstacles);
     this.joystick = new VirtualJoystick();
     this.ui = new GardenUI(
@@ -62,6 +72,12 @@ export class GardenScene extends Phaser.Scene {
         this.collected = true;
         this.refreshJournal();
       },
+      () => writeSave({
+        version: 1,
+        journey: this.journey,
+        collected: this.collected,
+        position: { x: this.player.x, y: this.player.y },
+      }),
     );
 
     this.refreshJournal();

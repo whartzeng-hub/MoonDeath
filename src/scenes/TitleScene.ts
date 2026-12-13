@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { createGarden } from '../world/garden';
+import { readSave } from '../save';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
@@ -20,6 +21,13 @@ export class TitleScene extends Phaser.Scene {
     document.querySelector<HTMLElement>('#return-title')!.hidden = true;
     document.querySelector<HTMLElement>('#start-battle')!.hidden = true;
     document.querySelector('#start-game')!.addEventListener('click', () => this.scene.start('Garden'), options);
+    const continueButton = document.querySelector<HTMLButtonElement>('#continue-game')!;
+    continueButton.hidden = !readSave();
+    continueButton.addEventListener('click', () => {
+      const save = readSave();
+      if (save) this.scene.start('Garden', { save });
+      else continueButton.hidden = true;
+    }, options);
     document.querySelector('#show-controls')!.addEventListener('click', () => dialog.showModal(), options);
     document.querySelector('#close-journal')!.addEventListener('click', () => dialog.close(), options);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {

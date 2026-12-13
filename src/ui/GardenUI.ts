@@ -23,11 +23,13 @@ export class GardenUI {
     private readonly onBattle: (id?: string) => void,
     private readonly rest: () => void,
     private readonly collect: () => void,
+    private readonly save: () => boolean,
   ) {
     document.querySelector<HTMLElement>('#title-screen')!.hidden = true;
     document.querySelector<HTMLElement>('#hud')!.hidden = false;
     document.querySelector<HTMLElement>('#return-title')!.hidden = false;
     document.querySelector<HTMLElement>('#start-battle')!.hidden = false;
+    document.querySelector<HTMLElement>('#save-status')!.textContent = '';
     this.bindEvents();
   }
 
@@ -40,6 +42,10 @@ export class GardenUI {
     document.querySelector('#enter-encounter')!.addEventListener('click', () => this.onBattle(document.querySelector<HTMLSelectElement>('#encounter-choice')!.value), options);
     document.querySelector('#garden-rest')!.addEventListener('click', this.rest, options);
     document.querySelector('#collect-supplies')!.addEventListener('click', this.collect, options);
+    document.querySelector('#save-game')!.addEventListener('click', () => {
+      document.querySelector<HTMLElement>('#save-status')!.textContent =
+        this.save() ? '进度已保存。' : '浏览器无法保存进度。';
+    }, options);
     document.querySelector('#close-conversation')!.addEventListener('click', () => this.conversation.close(), options);
     this.interactButton.addEventListener('click', () => this.interact(), options);
     document.addEventListener('keydown', (event) => {

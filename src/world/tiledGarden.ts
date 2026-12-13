@@ -13,6 +13,8 @@ export interface GardenInteraction {
 export interface GardenExit {
   id: string;
   kind: string;
+  destination?: string;
+  spawnId?: string;
   x: number;
   y: number;
   width: number;
@@ -34,19 +36,32 @@ const depthScale = 100;
 const requiredTileLayers = ['Ground', 'Paths', 'GroundDetails'] as const;
 const requiredObjectLayers = ['Decor', 'Collision', 'Spawns', 'Interactions', 'Exits'] as const;
 
-/** Build the small, data-driven map used by the playable M1.2 garden. */
-export function createTiledGarden(scene: Phaser.Scene): TiledGarden {
-  const map = scene.make.tilemap({ key: 'moonlit-garden' });
-  const tileset = map.addTilesetImage('moonlit-garden-placeholder', 'moonlit-garden-placeholder', 48, 48, 0, 0, 1);
-  if (!tileset) throw new Error('Moonlit Garden map is missing its placeholder tileset.');
+export interface TiledMapAsset {
+  key: string;
+  file: string;
+  tileset: string;
+  image: string;
+}
+
+export function preloadTiledMap(scene: Phaser.Scene, asset: TiledMapAsset): void {
+  if (!scene.cache.tilemap.exists(asset.key)) {
+    scene.load.tilemapTiledJSON(asset.key, import.meta.env.BASE_URL + asset.file);
+  }
+  if (!scene.textures.exists(asset.tileset)) {
+    scene.load.image(asset.tileset, import.meta.env.BASE_URL + asset.image);
+  }
+}
+
+export function createTiledMap(scene: Phaser.Scene, asset: TiledMapAsset, spawnId = 'player'): TiledGarden {
+  const map = scene.make.tilemap({ key: asset.key });
+  const tileset = map.addTilesetImage(asset.tileset, asset.tileset);
+  if (!tileset) throw new Error(`Map "${asset.key}" is missing tileset "${asset.tileset}".`);
 
   for (const layerName of requiredTileLayers) {
     const layer = map.createLayer(layerName, tileset, 0, 0);
-    if (!layer) throw new Error(`Moonlit Garden map is missing tile layer "${layerName}".`);
+    if (!layer) throw new Error(`Map "${asset.key}" is missing tile layer "${layerName}".`);
   }
-  for (const layerName of requiredObjectLayers) {
-    if (!map.getObjectLayer(layerName)) throw new Error(`Moonlit Garden map is missing object layer "${layerName}".`);
-  }
+  for (const layerName of requiredObjectLayers) objectsFrom(map, layerName);
 
   const collisionObjects = objectsFrom(map, 'Collision');
   const obstacles = scene.physics.add.staticGroup();
@@ -60,10 +75,10 @@ export function createTiledGarden(scene: Phaser.Scene): TiledGarden {
   }
 
   const spawnObject = objectsFrom(map, 'Spawns').find((object) => {
-    return object.name === 'player' || getProperty(object, 'spawnId') === 'player';
+    return object.name === spawnId || getProperty(object, 'spawnId') === spawnId;
   });
   if (!spawnObject || spawnObject.x === undefined || spawnObject.y === undefined) {
-    throw new Error('Moonlit Garden map is missing the player spawn point.');
+    throw new Error(`Map "${asset.key}" is missing spawn "${spawnId}".`);
   }
 
   for (const object of objectsFrom(map, 'Decor')) drawDecor(scene, object);
@@ -83,6 +98,8 @@ export function createTiledGarden(scene: Phaser.Scene): TiledGarden {
     return {
       id: getProperty(object, 'exitId') || object.name || String(object.id),
       kind: getProperty(object, 'kind') || object.type || 'exit',
+      destination: getProperty(object, 'destination'),
+      spawnId: getProperty(object, 'spawnId'),
       ...rect,
     };
   });
@@ -99,7 +116,7 @@ export function createTiledGarden(scene: Phaser.Scene): TiledGarden {
 
 function objectsFrom(map: Phaser.Tilemaps.Tilemap, layerName: string): TiledObject[] {
   const layer = map.getObjectLayer(layerName);
-  if (!layer) throw new Error(`Moonlit Garden map is missing object layer "${layerName}".`);
+  if (!layer) throw new Error(`Missing Tiled object layer "${layerName}".`);
   return layer.objects;
 }
 

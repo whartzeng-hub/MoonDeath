@@ -19,7 +19,8 @@
           <div class="title-rule"><i></i><span>✧</span><i></i></div>
           <p class="subtitle">月光花园</p>
           <p class="invitation">循着微光，走入一场尚未醒来的梦。</p>
-          <button id="start-game" class="start-button" type="button">踏入花园 <span aria-hidden="true">↗</span></button>
+          <button id="start-game" class="start-button" type="button">新游戏 <span aria-hidden="true">↗</span></button>
+          <button id="continue-game" class="text-button" type="button" hidden>读取存档</button>
           <button id="show-controls" class="text-button" type="button">旅人手记 · 操作说明</button>
         </div>
         <footer class="title-footer"><span>序章之前 · 月光花园</span><span>月光会记得每一位来客</span><span>PC / MOBILE</span></footer>
@@ -42,7 +43,9 @@
         <section id="journey" hidden><h3>月下旅程</h3><p id="journey-resources"></p><label>遭遇 <select id="encounter-choice"></select></label>
           <button id="enter-encounter" class="start-button" type="button">迎战</button>
           <button id="garden-rest" class="text-button" type="button">花园休息</button>
-          <button id="collect-supplies" class="text-button" type="button">领取旅人包裹</button></section>
+          <button id="collect-supplies" class="text-button" type="button">领取旅人包裹</button>
+          <button id="save-game" class="text-button" type="button">保存进度</button>
+          <span id="save-status" role="status"></span></section>
         <div class="journal-actions"><button id="close-journal" class="start-button" type="button">继续旅途</button><button id="start-battle" class="start-button" type="button" hidden>战斗演练</button><button id="return-title" class="text-button" type="button">返回标题</button></div>
       </dialog>
       <dialog id="conversation" class="conversation" aria-labelledby="conversation-title">
