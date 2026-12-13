@@ -139,9 +139,13 @@ function settleDirect(next: BattleState, actor: ActorId, target: ActorId, guarde
 function applyHpLoss(next: BattleState, target: ActorId, damage: number, origin: DamageOrigin, events: BattleEvent[]): void {
   const defender = next.combatants[target];
   const hpBefore = defender.hp;
-  defender.hp = Math.max(0, hpBefore - damage);
+  // The girl calls the guardian away when it reaches half health.
+  const surrenderHp = target === 'enemy' && defender.traits?.includes('half-health-truce')
+    ? Math.floor(defender.maxHp / 2)
+    : 0;
+  defender.hp = Math.max(surrenderHp, hpBefore - damage);
   events.push({ type: 'damage', ...origin, target, hpBefore, hpAfter: defender.hp, amount: hpBefore - defender.hp });
-  if (defender.hp === 0) {
+  if (defender.hp === surrenderHp) {
     if (target === 'player' && next.bag.candle > 0 && !next.candleUsed) {
       next.candleUsed = true;
       consume(next, 'candle', events);

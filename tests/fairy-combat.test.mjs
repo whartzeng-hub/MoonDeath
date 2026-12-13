@@ -11,6 +11,18 @@ const battle = (journey = { hp: 48, mp: 8 }) => createBattle(config, 'forest-pat
 const act = (s, action, skillId, random = () => 0) => submitAction(s, { actor: s.currentActor, actionSequence: s.actionSequence, action, skillId }, random);
 const use = (s, itemId, target) => submitAction(s,{actor:'player', action:'item', itemId, target, actionSequence:s.actionSequence});
 
+test('a truce encounter ends at half health even when a hit would be lethal', () => {
+  const state = battle();
+  const enemy = state.combatants.enemy;
+  enemy.traits = ['half-health-truce'];
+  state.combatants.player.attack = 100;
+  const result = resolveAttackDamage(state, 'player');
+  assert.equal(result.state.combatants.enemy.hp, 13);
+  assert.equal(result.state.result.outcome, 'victory');
+  assert.equal(result.state.currentActor, null);
+  assert.deepEqual(result.events.map(event => event.type), ['damage', 'result']);
+});
+
 const counterBattle = () => {
   const state = createBattle(config, 'seamstress', { hp: 64, mp: 18 });
   state.combatants.enemy.guarding = true;
