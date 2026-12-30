@@ -1,0 +1,217 @@
+=== README.md
+22c
+**存档**　剧情节点与战斗前自动保存。标题的「继续旅程」读自动档，「读取存档」读独立的手动档。各有一个槽位。仅查看旧手动档不会覆盖自动档。已有自动档时，开启新游戏或从手动档继续推进前会提示将覆盖哪份进度，取消可保留原档。浏览器本地存储随浏览器、用户配置和站点地址隔离。离线版请保持文件路径不变。隐私模式、禁用存储、清站点数据或更换端口都可能导致找不到存档。
+.
+20c
+场景中没有任务标记。请观察环境、倾听声音，主动调查。主地图出口单向通行。「离开本章」保留原手动档；「保存并离开…」需再确认覆盖，保存失败时留在本章。正式旅程从零技能起步，调查或战斗可获得技能书。战败后能回原调查处或敌人原驻地拾回书页，不会再次获得补给。
+.
+18c
+| 战斗预告 | 中央显示当前意图。若本轮击破一个阶段，首领可能立即改用下方列出的起手招式 |
+.
+16c
+| 手记 | Esc 或 M。总览显示当前目标，「见闻与目标」可查进度、认知线索和已见闻。可休整、切换装备、手动保存和调整设置 |
+| 离开本章 | Tab 切换选项，E、空格或回车确认，Esc 取消。取消后原地按 E 可再次选择 |
+.
+=== art/characters/map-motion.py
+0a
+"""Rebuild the eight poses per map sprite with Python 3 + Pillow. No runtime dependency."""
+from pathlib import Path
+from math import sin, cos, pi
+from PIL import Image
+
+assets = Path(__file__).resolve().parents[2] / 'public/assets'
+out = assets / 'motion'
+out.mkdir(exist_ok=True)
+
+
+def pose(im, kind, phase):
+    # Inverse sample so bending hems/legs doesn't leave holes. Keep feet inside the original cell.
+    w, h = im.size
+    frame = Image.new('RGBA', im.size)
+    src, dst = im.load(), frame.load()
+    beat, swing = sin(phase), cos(phase)
+    for y in range(h):
+        v = y / h
+        for x in range(w):
+            u = x / w - .5
+            dx = dy = 0
+            if kind in ('wolf', 'hound', 'hare'):
+                leap = (1 - swing) / 2
+                crouch = max(0, -beat) ** 3
+                dy = -.06 * leap + .09 * crouch * (1-v)
+                dx = -.055 * beat * (1-v) + .11 * u * leap
+                if v > .68:
+                    dx += (v-.68) * (.16 if u > 0 else -.16) * beat
+            elif kind in ('shadow', 'wanderer', 'seamstress', 'winter', 'faceless', 'guardian', 'mermaid', 'jingwei'):
+                dy = -.035 * beat
+                dx = .09 * max(0, v-.42) * sin(phase-7*v)
+                if kind == 'jingwei' and u < 0:
+                    dy += .32 * u * beat * min(1, v*2)
+            else:
+                # Alternating planted and lifted foot, opposing shoulder sway.
+                leg = min(1, max(0, (v-.70)*4.5))
+                side = 1 if u > 0 else -1
+                dy = -.04 * abs(beat) * (1-leg) - .085 * max(0, side*beat) * leg
+                dx = .045 * beat * (1-leg) - .04 * leg * beat
+                if abs(u) > .22 and .42 < v < .72:
+                    dy += .038 * side * swing * sin(pi*(v-.42)/.30)
+            a, b = round(x-dx*w), round(y-dy*h)
+            if 0 <= a < w and 0 <= b < h:
+                dst[x,y] = src[a,b]
+    return frame
+
+
+for kind in 'girl red hunter guardian winter kane greed mermaid jingwei faceless alice wolf pigs hare hound puppet shadow wanderer seamstress'.split():
+    folder = 'folio' if kind in 'alice wolf pigs hare hound puppet shadow wanderer seamstress'.split() else 'actors'
+    base = Image.open(assets / folder / (kind+'.png')).convert('RGBA')
+    w, h = base.size
+    strip = Image.new('RGBA', (w*8, h))
+    for i in range(8):
+        t = pi*i/4
+        if kind == 'pigs':
+            for j in range(3):
+                sister = base.crop((44*j,0,44*j+44,h))
+                strip.paste(pose(sister,kind,t+j*pi/2),(w*i+44*j,0))
+        else:
+            strip.paste(pose(base,kind,t),(w*i,0))
+    strip.save(out / (kind+'.png'))
+.
+=== docs/CAMPAIGN-COMBAT.md
+32a
+
+战斗面板第一行是当前阶段意图。若这一击（包括同伴追击）打空本阶段生命条，首领会重置行动序列，可能在玩家下次操作前使用下一阶段的起手招式。面板另列这项条件预告；凯恩第二阶段未点火时不显示第三阶段预告。条件预告不代表玩家能额外防御一次，也不保证本轮会转阶段。此次仅改显示，不改行动顺序、生命、伤害或技能消耗。
+.
+17c
+旅人的基础属性从 HP 64、MP 18 起步，每过一章增加 8 HP、2 MP 和 1 攻击。独立首领测试用全技能配置核对机制，不代表新旅人的实际技能。另有零技能、无可选同伴的连续主线回归：按剧情取得装备与补给，保留剧情强制同行，开战前允许休整。敌方意图用敌方回合上下文预览，与界面一致。它验证存在可行策略，不衡量初见难度。玩家的火柴与战斗道具不会因这套章节属性升级而改变。
+.
+=== docs/FOLIO.md
+99c
+2026-12-13 历史离线文件 SHA-256 为 ABD6010DAC0FFD5C61BCCDB331FF4E34D8508CA87BE1BED1C33374A24CC46E95。
+.
+56c
+## 2026-12-29 · 工作区修订验证
+
+- Linux ARM64，Node 22.18.0，类型检查、238 项 Node 测试、生产构建与单文件打包通过。`src/story/journal.ts` 将待办提示与已见闻标题分开，不增加存档字段。`tests/journey-feedback.test.mjs` 覆盖 28 个目标、旧屋内外、书页回收及终章结算。终章只清空 `pages` 和 `loose`，保留实际背包、已学技能和剩余生命；已有 v1 结局档在读入内存时清理标记，不改写原档。
+- Playwright 驱动 Linux 无头 Chromium 141。`tests/browser/folio.cjs` 从空档用键鼠跑完银发路线，调整手记排版与提示后用黑发路线再通关。两次均经过七处离章确认、点火一次、重读结局和独立手动档。`guardian-ending.cjs`、`combat-resume.cjs` 用隔离测试档验证败北清单、回探索、点火中刷新、重试与终章存档。
+- `node tests/browser/journal-exit.cjs` 需先构建网页并提供外部 Playwright。用新游戏和独立测试档复验锁门、取消后原地重开、取消覆盖、模拟保存失败不跨章、普通离章不写手动档、先存后走、旧屋往返不结算以及书页拾回。1366×768、640×480、375×667、360×640 的空列表和冬夜长列表均可见返回按钮。桌面视口缩放不等于手机真机；本轮未测 Windows Chrome、Edge 或初见玩家盲玩。
+
+### 文案与进度保护复验 · 2026-12-29
+
+- 屋外和屋内的 `door` 都是 4/5，进屋后仅提示查看已见到的冷壁炉。`brick` 承接木屋的狼印，`ask` 和 `remember` 后的 `faceless` 使用同一中立问题，分支旗标仍独立。只改待办，不改剧情台词或已见闻标题。
+- 新版 `journal-exit.cjs` 额外复验狼印、镜中两种选择、手动档载入后返回标题并刷新、覆盖提示取消与确认、自动遇敌、地形扣减下限。原先只读手动档会更新自动槽的断言已替换为双槽保护断言。所有写入均在隔离测试环境内。
+- 本轮离线包从空档再跑两条键鼠路线，各经过七次离章确认、终战点火一次。结局可重读，读取第二章手动档后核对场景、火柴与外观，并断言结束时的自动档未变化。全程脚本知道地图与机关答案，不能推断初见难度。
+- `campaign-combat.cjs` 在 1280×800 单独验证八场首领的阶段预告与操作区间距，`guardian-ending.cjs` 和 `combat-resume.cjs` 回归通过。另测狼王破阶段前显示「防御 / 若转阶段，起手为『扑咬』」，实战依旧可能无插入操作地承受扑咬；是否改变时序待评审。地形提示按实际 HP 和认知差值显示，不改变扣减规则。
+
+## 2026-12-13 · 历史验收记录
+.
+26c
+- 地图不显示目标、头顶符号、靠近提示、任务箭头、坐标或秘密位置。点击地面仍可行走。手记总览显示当前主线事件和进展；「见闻与目标」保留认知线索与已完成事件。任务信息不改变任务解锁条件或战斗规则。角色脚底矩形与 Tiled 物件感应区重叠后才响应 E。敌人通过视线和接敌距离触发战斗，追逐前有音效与短暂停顿。地图保留灯、窗和月光等环境照明。
+.
+19c
+手记以已知线索提示当前目标，不显示路线、隐藏条件或下一章地点。主线完成后仍可继续探索。单向出口默认选中「继续探索」；Tab 切换选项，E、空格或回车确认，Esc 取消。留在原地按 E 可重开。普通离章不改手动档；「保存并离开…」需再确认覆盖，保存失败不切章。旧屋出入不结算。自动档和手动档各一个。读取手动档不会直接写回自动档；已有自动档时，开始新游戏或从手动档推进至新的保存节点前会提示自动档覆盖，离章时并入离章确认。
+.
+=== docs/ROADMAP.md
+7c
+两套旅人、独立首领变形、无地图标记探索、手记主线目标与进度、章节出口确认、技能书、临时掉落、八章移动遭遇、郊外旧屋和冬夜重写已接入。2026-12-29 工作区修订：手记区分旧屋内外，离章支持取消、原地重开和确认后手动保存，战败列明实际损失，终章结清临时标记。已复核旧屋、狼印与镜中选择三处任务文字。读取手动档不再直接覆盖自动档，战斗面板区分当前意图与转阶段起手。238 项 Node 测试通过，含零技能无可选同伴主线策略。当前浏览器回归使用 Linux 无头 Chromium，Windows 双浏览器记录属于此前版本。全员画风、地图深度与初见难度仍待完善。见[本轮记录](FOLIO.md)。
+.
+=== public/THIRD_PARTY.txt
+44a
+
+Fusion Pixel 12px Proportional SC (Fontsource 6.0.1, latin + extra)
+Fusion Pixel Font
+https://github.com/TakWolf/fusion-pixel-font
+
+Copyright (c) 2022, TakWolf (https://takwolf.com).
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+.

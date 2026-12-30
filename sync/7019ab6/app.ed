@@ -1,0 +1,634 @@
+=== src/battle.css
+234c
+  .campaign .battle-intent { width: 30%; padding: 6px 8px; }
+  .campaign .phase-opener {font-size:12px;margin-top:2px}
+.
+139c
+.battle-ui.campaign .battle-prompt { font: 15px var(--game-font); letter-spacing: .17em; color: var(--brass); }
+.
+100c
+  margin: 6px 0 0;
+  font: 14px/1.6 var(--game-font);
+.
+98a
+.campaign .phase-help:empty {display:none}
+.
+97c
+  font: 16px var(--game-font);
+}
+.campaign .phase-opener {
+  display: block;
+  margin-top: 5px;
+  color: #ffd1a9;
+  font: 13px/1.5 'Microsoft YaHei', sans-serif;
+  letter-spacing: 0;
+.
+93,94c
+  margin: 0;
+.
+91a
+.campaign .battle-intent:has(.move-preview[hidden]) {visibility:hidden}
+.
+90c
+  padding: 10px 14px;
+  background: #0c192be8;
+  border-block: 1px solid #e7c79455;
+  text-shadow: 0 1px 3px #01050b;
+  overflow-wrap: anywhere;
+.
+76c
+.campaign .fighter-uses { font: 14px var(--game-font); color: #96cfd4; }
+.
+64c
+  font: clamp(13px, 1.9vh, 18px) var(--game-font);
+.
+33c
+  font: 14px var(--game-font);
+.
+=== src/houses.css
+139c
+  font: bold 32px var(--game-font);
+.
+17c
+  font: 16px/1.5 var(--game-font);
+.
+=== src/journey.css
+83a
+@media (max-width:480px) {
+ #journal {padding:18px 16px}
+ #journal #current-objective {font-size:16px}
+ #journal .menu-grid {gap:6px}
+ #journal .menu-grid button {padding:7px 3px;font-size:13px}
+ #answers button {font-size:14px;padding:8px}
+}
+@media (max-height:600px) {
+ #journal {padding:14px 20px}
+ #journal h2 {font-size:22px;margin-bottom:10px}
+ #journal .field-list {max-height:clamp(42px,calc(100dvh - 360px),140px)}
+ #journal .journey-objective {margin-bottom:8px;padding:5px 10px}
+ #journal .menu-grid {gap:6px;margin-top:8px}
+ #journal .menu-grid button {padding:5px}
+ #journal .journal-tip,#journal .objective-summary,#journal #insight {margin:6px 0}
+ #journal .journey-stats p {margin:0}
+ #answers button {padding:6px 10px}
+}
+.
+77,78c
+.journey-objective {border-left:2px solid #c5a46e;background:#1b2838;padding:8px 14px;margin:0 0 16px}
+#journal h3 {font-size:12px;letter-spacing:.08em;color:#efce90;margin:0 0 4px}
+.journey-objective p {margin:4px 0}
+#journal #current-objective {font-size:17px;font-weight:600;color:#f3e3c6}
+#journal #objective-progress {color:#a9bdba;font-size:13px}
+#journal .objective-summary {color:#f3e3c6;border-left:2px solid #c5a46e;padding-left:10px}
+#journal .journey-stats p {margin:3px 0}
+#journal .field-list {display:grid;gap:2px 12px;overflow:auto;max-height:214px;color:#acbfbe;font-size:13px}
+#journal .field-list p {margin:0;font-size:13px;line-height:22px}
+@media (min-width:560px) and (max-height:600px) {
+ #journal .field-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#journal .journal-tip {color:#acbfbe;font-size:13px;margin:12px 0}
+#journal .journal-tip:last-child {margin-bottom:0}
+#journal #save-status:empty {display:none}
+#journal #save-status {margin:8px 0 0}
+#journal #insight {margin:10px 0}
+#words {white-space:pre-line}
+#conversation:has(#answer-2) {overflow-y:auto}
+
+.
+67d
+65a
+ #journal {padding:18px 24px}
+ #journal p {font-size:13px}
+.
+60c
+#ending>div {margin:4vh 0 4vh 9vw;width:34vw;font:clamp(16px,1.6vw,23px)/2 var(--game-font);color:#e8eee7;text-shadow:0 1px 8px #121630}
+.
+43,44c
+#speaker {font:normal 21px/1.5 var(--game-font);color:#efce90;margin:0 0 9px}
+#words {font:normal clamp(16px,1.5vw,21px)/1.85 var(--game-font);letter-spacing:.04em;min-height:3.7em;margin:0}
+.
+28c
+.meter b {font:normal 12px/14px var(--game-font)}
+.
+12c
+#title-screen button {position:relative;min-width:240px; background:none; border:1px solid transparent; color:#eff2f0; font:normal clamp(16px,1.45vw,24px)/1.5 var(--game-font); letter-spacing:.18em; padding:.6em; text-shadow:1px 2px 5px #001326}
+.
+7c
+#game-title {font:normal 7.2vw/1.1 var(--game-font); letter-spacing:0; color:#fff2d5; text-shadow:0 2px 30px #08142d}
+.
+=== src/scenes/GardenScene.ts
+306d
+302,304c
+      const line = bad ? '坏结局 · 雪下的脚印　披肩合拢了。女孩再也没有等到把鞋送回来的人。' :
+        '微光熄灭。你还记得来时的路。';
+      const choice = await this.ui.say([`${line}\n${loss}`],['重新挑战','回到探索','返回标题']);
+.
+298c
+      const loss = fall(this.run);
+.
+275c
+    this.scene.restart({save:this.run,exitOpened:done(this.run,'door')});
+.
+264a
+      this.checkpoint();
+.
+263d
+259a
+      if (id === tales[run.chapter].path.at(-1) && !goal(run) && regions[run.chapter+1]) {
+        messages.push('出口已开，仍可继续探索。');
+      }
+.
+215a
+      // An enemy can initiate contact even when the player never presses E.
+      if (this.protectedAuto && !await this.allowProgress()) return;
+.
+213c
+        this.ui.toast(event.trial ? '门里静悄悄的。也许还有先前的事没做完。' :
+          event.actor ? '对方还没有开口。' : '现在还不是时候。');
+.
+208c
+          this.ui.toast('重新拾回《'+books[book].name+'》');
+          this.checkpoint();
+.
+204,206c
+        const book = recoverPage(run,id);
+        if (book) {
+          if (this.protectedAuto && !await this.allowProgress()) return;
+.
+202c
+      if (id === 'outside') {
+        if (this.protectedAuto && !await this.allowProgress()) return;
+        this.leaveHouse();
+        return;
+      }
+.
+193a
+    if (!encounter && this.atExit && !this.run.inside && !goal(this.run)) {
+      const exit = nearestContaining(this.garden.exits,this.player.x,this.player.y+2);
+      if (exit?.destination && exit.destination === regions[this.run.chapter+1]?.[0]) {
+        return this.confirmChapterExit();
+      }
+    }
+.
+191a
+  private async confirmChapterExit() {
+    this.busy = true;
+    this.stopWalking();
+    if (await this.ui.confirmDeparture(this.protectedAuto) && advance(this.run)) {
+      this.scene.restart({save:this.run,entering:true});
+      return;
+    }
+    this.busy = false;
+  }
+
+.
+185,187c
+      void this.confirmChapterExit();
+      return;
+.
+181c
+      if (goal(this.run)) {
+.
+116a
+    if (this.protectedAuto && !await this.allowProgress(true)) return;
+.
+112c
+    else {
+      if (data.exitOpened) this.ui.toast('出口已开，仍可继续探索。');
+      this.checkpoint();
+    }
+  }
+
+  private async allowProgress(newGame = false) {
+    if (!this.protectedAuto) return true;
+    this.stopWalking();
+    if (!await this.ui.confirmAutoReplacement(this.protectedAuto,newGame)) {
+      this.scene.start('Title');
+      return false;
+    }
+    this.protectedAuto = undefined;
+    return true;
+.
+110a
+    if (data.restoring) return;
+.
+68c
+  create(data: GardenEntry) {
+.
+61a
+    for (const id of [...Object.keys(actorArt),...fauna]) {
+      if (id !== 'traveller' && !this.textures.exists('move-'+id)) {
+        this.load.image('move-'+id,imageUrl('assets/motion/'+id+'.png'));
+      }
+    }
+.
+44a
+    const prior = !data.save || data.restoring === 'manual' ? readSave(autoKey) : undefined;
+    this.protectedAuto = prior ? (prior.flags?.includes('kane') ? '结局' : regions[prior.chapter ?? 0][1]) : undefined;
+.
+43c
+  init(data: GardenEntry) {
+.
+36a
+  // Runtime-only. Restoring a manual checkpoint must not displace Continue just by opening it.
+  private protectedAuto?: string;
+.
+23a
+type GardenEntry = {
+  save?: GardenSave;
+  look?: 'male'|'female';
+  entering?: boolean;
+  exitOpened?: boolean;
+  restoring?: 'auto'|'manual';
+};
+
+.
+15c
+import { advance, available, choices, done, finish, goal, recoverPage, fall, insightFor, newProgress, rest, type Progress } from '../story/progress';
+.
+9c
+import { readSave, writeSave, autoKey, type GardenSave } from '../save';
+.
+7c
+import { books } from '../story/books';
+.
+=== src/scenes/TitleScene.ts
+39c
+      this.scene.start('Garden', {save,look,restoring:slot ? (slot===autoKey ? 'auto' : 'manual') : undefined});
+.
+37a
+      if (slot && !save) {
+        // A slot may have changed since the title screen was opened. Never start a new game in its place.
+        this.scene.restart();
+        return;
+      }
+.
+=== src/story/journal.ts
+0a
+import { regions } from '../data/map-assets.ts';
+import { tales } from '../data/tales.ts';
+import { done, goal, type Progress } from './progress.ts';
+
+// Prompts use what the traveller already knows, not a future event's outcome.
+const intentions: Record<string,string> = {
+  'old-well':'回应那两声轻敲',
+  bakery:'循着面包香打听消息',
+  straw:'问问住户，木料要交给谁',
+  wood:'查查纸条上的旅人去了哪里',
+  brick:'追查脚铐上狼印的来历',
+  jingwei:'找出是谁在往海里投石子',
+  chest:'取出美人鱼提到的东西',
+  red:'问问这里的人，真的没人走失吗？',
+  fence:'弄清她为什么不能自由走动',
+  choice:'听听她自己的打算',
+  alice:'找人打听这条街的名字',
+  future:'听听倒转的钟声',
+  faceless:'弄清镜中记忆为何矛盾',
+  record:'弄清自己为什么会在这里',
+  lock:'试试那把白瓷钥匙',
+  kane:'面对凯恩',
+};
+
+export function journalGoal(run: Progress) {
+  const id = goal(run);
+  const {path,events} = tales[run.chapter];
+  let objective: string;
+  if (!id) {
+    objective = regions[run.chapter+1] ? '本章主线已完成。出口已开，仍可继续探索。' : '旅程已结束。';
+  } else if (id === 'door') {
+    objective = run.inside ? '查看冷透的壁炉' : '背着她，陪她回家';
+  } else {
+    objective = intentions[id] ?? events[id].title;
+  }
+  return { chapter:regions[run.chapter][2], objective,
+    completed:path.filter(key => done(run,key)).length, total:path.length };
+}
+.
+=== src/story/progress.ts
+171a
+  const loss = insight - insightFor(run);
+  return [
+    lostBooks.length ? `遗失书页：${lostBooks.join('、')}。回到调查处或敌人原驻地，按 E 拾回。` : '',
+    lostItems.length ? `遗失补给：${lostItems.join('、')}。不会补发。` : '',
+    !lostBooks.length && !lostItems.length ? '没有遗失书页或补给。' : '',
+    `体力和魔力已恢复。${loss > 0 ? `认知 −${loss}。` : ''}`,
+  ].filter(Boolean).join('\n');
+.
+168,169c
+  settleRewards(run);
+.
+165c
+  const lostBooks = run.pages.map(id => `《${books[id].name}》`);
+  const lostItems: string[] = [];
+  const insight = insightFor(run);
+  for (const [id,n] of Object.entries(run.loose)) {
+    const count = Math.min(bag[id] ?? 0, n);
+    if (!count) continue;
+    bag[id] -= count;
+    lostItems.push(`${items.find(item => item.id === id)?.name ?? '补给'} ×${count}`);
+  }
+.
+153,154c
+  settleRewards(run);
+.
+146a
+function settleRewards(run: Progress) {
+  run.loose = {};
+  run.pages = [];
+}
+
+export function recoverPage(run: Progress, id: string): string | undefined {
+  const book = library[marker(run,id)];
+  if (!book || !done(run,id) || run.learned.includes(book)) return;
+  run.learned.push(book);
+  run.pages.push(book);
+  return book;
+}
+
+.
+143c
+  if (id === 'kane') {
+    run.lastMatch = false;
+    settleRewards(run);
+  }
+.
+42a
+  if (done(run,'kane')) settleRewards(run); // v1 endings could still carry temporary labels.
+.
+=== src/style.css
+109c
+.conversation #conversation-text { min-height: 48px; color: #c8d4c2; font-family: var(--game-font); }
+.
+100c
+dialog h2 { font: 27px var(--game-font); font-weight: 400; letter-spacing: .2em; margin: 0 0 22px; color: #d8dec3; }
+.
+87c
+.toast { position: absolute; left: 50%; top: 23%; transform: translateX(-50%); padding: 18px 26px; background: #0b171ef0; border-top: 1px solid #889d6d88; border-bottom: 1px solid #889d6d33; font-family: var(--game-font); font-size: 14px; line-height: 1.9; letter-spacing: .1em; text-align: center; width: max-content; max-width: 80%; }
+.
+76c
+.location h2 { font-family: var(--game-font); font-size: 21px; letter-spacing: .25em; font-weight: 400; margin: 5px 0 0; }
+.
+64,65c
+.subtitle { font-family: var(--game-font); letter-spacing: .8em; font-size: 23px; margin: 18px 0; color: #c6cdb7; }
+.invitation { color: #81978d; font-family: var(--game-font); font-size: 12px; letter-spacing: .2em; margin: 24px 0 37px; }
+.
+59c
+h1 { font-family: var(--game-font); font-weight: 400; font-size: clamp(62px, 7.3vw, 118px); line-height: 1; letter-spacing: -.06em; margin: 0 0 22px; color: #dbe0c9; text-shadow: 0 0 35px #b3dbc61a; }
+.
+55c
+.small-moon { color: #c3cfb4; font: 34px var(--game-font); }
+.
+36c
+.battle-result h2 { font: 42px var(--game-font); letter-spacing: .2em; color: #d8dec3; margin: 25px 0; }
+.
+9c
+.fighter-card h2 { margin: 0; font: 19px var(--game-font); letter-spacing: .15em; }
+.
+4c
+.battle-header h1 { font: 26px var(--game-font); letter-spacing: .25em; margin: 10px 0; }
+.
+1c
+/* Embed both subsets in the single-file offline build. */
+@font-face {
+  font-family: MoonPixel;
+  src: url('./fonts/sc.woff2?inline') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: MoonPixel;
+  src: url('./fonts/latin.woff2?inline') format('woff2');
+  unicode-range: U+0000-00FF;
+  font-display: swap;
+}
+:root { --game-font: MoonPixel, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+:root { font-family: var(--game-font); color: #c9d2c5; background: #0b1215; color-scheme: dark; font-synthesis: none; }
+.
+=== src/ui/BattleEffects.ts
+231c
+      fontFamily: 'MoonPixel, sans-serif', fontSize: '32px', color: '#ffe4b8',
+.
+42c
+    const number = this.scene.add.text(0, -85, '', { fontFamily: 'MoonPixel, sans-serif', fontSize: '23px', stroke: '#101a20', strokeThickness: 4 }).setOrigin(0.5).setVisible(false);
+.
+=== src/ui/BattleUI.ts
+401c
+    if(this.skillsOpen && !skills.childElementCount) skills.textContent='尚未学会技能。探索时调查物件或击败敌人，有机会读到技能书。';
+.
+320a
+    // Breaking a phase resets the pattern before the next automatic turn, including ally hits.
+    const opener = campaign.phases[state.phase]?.moves[0];
+    if (opener && !shadow) {
+      const warning = document.createElement('span');
+      warning.className = 'phase-opener';
+      const first = opener === 'attack' ? '普通攻击' : opener === 'defend' ? '防御'
+        : state.skills.find(skill => skill.id === opener)!.name;
+      warning.textContent = `若转阶段，起手为「${first}」`;
+      preview.append(warning);
+    }
+.
+205,206c
+        result.querySelector('#return-garden')!.textContent = won ? '继续旅途' : '查看战败结算';
+        if (!won) result.querySelector('.eyebrow')!.textContent = '本场消耗不另扣，按战前背包结算损失。';
+.
+=== src/ui/GardenUI.ts
+220c
+    if(done(r,'chest')) list.append(icon('key',done(r,'lock') ? '白瓷钥匙 · 已开门' : '白瓷钥匙'));
+.
+217c
+    intro.textContent='战败会遗失本章新得的剩余补给和书页。书页能在原处拾回，补给不补发。过关后保留。';
+.
+208a
+    if (!seen.length) list.textContent = '尚无见闻。';
+.
+204,206c
+    const seen = r.flags.filter(id => Object.hasOwn(tale.events,id)).reverse();
+    for (const id of seen) {
+      const row = document.createElement('p');
+      row.textContent = eventFor(r.chapter,id).title;
+.
+199c
+    const { chapter, objective, completed, total } = journalGoal(r);
+    this.journal.innerHTML = `<h2>见闻与旅途目标</h2>
+      <section class="journey-objective"><h3>当前目标</h3>
+        <p id="current-objective"></p><p id="objective-progress"></p></section>
+      <p id="insight"></p><h3 id="seen-title">已见闻</h3>
+      <div class="field-list" role="region" aria-labelledby="seen-title"></div>
+      <p class="journal-tip">${r.chapter === tales.length-1 ? '决战前可在手记中手动保存。' : '跨过出口后无法折返，离开前可手动保存。'}</p>`;
+    byId('current-objective').textContent = objective;
+    byId('objective-progress').textContent = `${chapter} · 主线进展 ${completed} / ${total}`;
+.
+193c
+    if (r.chapter === 0) {
+      menu.append(button('战斗演练',()=>{ this.journal.close(); this.actions.practice(); },'start-battle'));
+      const tip = document.createElement('p');
+      tip.className = 'journal-tip';
+      tip.textContent = '演练使用独立角色，技能按次数使用。旅途中，调查或战斗可获得技能书。';
+      this.journal.append(tip);
+    }
+.
+182c
+      button(`见闻与目标 · ${completed}/${total}`,()=>this.notes(),'field-notes'),
+.
+175a
+    byId('objective-summary').textContent = `${chapter} · 当前目标：${objective}`;
+.
+169,172c
+      <p id="objective-summary" class="objective-summary"></p>
+      <section class="journey-stats"><h3>旅人近况</h3>
+        <p id="journey-resources"></p>
+        <p>攻击 ${stats.attack}　防御 ${stats.defense}　速度 ${stats.speed}</p>
+        <p>同行　${r.allies.map(id => characters[id]).join('、') || '独自旅行'}</p>
+        <p id="loadout"></p><div id="keys"></div>
+      </section><div class="menu-grid"></div>
+.
+167a
+    const { chapter, objective, completed, total } = journalGoal(r);
+.
+158a
+  private async safeChoice(message: string, labels: string[]) {
+    this.safeChoiceOpen = true;
+    try {
+      return await this.say([message],labels);
+    } finally {
+      this.safeChoiceOpen = false;
+    }
+  }
+
+  async confirmAutoReplacement(slot: string, newGame: boolean) {
+    const action = newGame ? '开始新游戏' : '从手动档继续';
+    const choice = await this.safeChoice(`${action}后，下次自动保存将覆盖「继续旅程 · ${slot}」。手动档不变。`,
+      ['保留自动档，返回标题', newGame ? '确认新游戏' : '确认继续']);
+    return choice === 1;
+  }
+
+  async confirmDeparture(protectedAuto?: string): Promise<boolean> {
+    const warning = protectedAuto ? `离开会覆盖自动档「${protectedAuto}」。` : '';
+    const choice = await this.safeChoice(`跨过之后，便无法折返。${warning}要现在离开吗？`,
+      ['继续探索','离开本章','保存并离开…']);
+    if (choice === 1) return true;
+    if (choice === 2) {
+      const consent = await this.safeChoice('将保存离开前的进度，覆盖已有的手动存档。确定吗？',
+        ['继续探索','确认保存并离开']);
+      if (consent === 1) {
+        this.actions.capture();
+        if (!writeSave(this.run)) {
+          this.toast('手动保存失败，未离开本章。请检查本地存储。');
+          return false;
+        }
+        chime('save');
+        return true;
+      }
+    }
+    this.toast('仍可继续探索。留在原地按 E 可再次选择。');
+    return false;
+  }
+
+.
+79c
+          // Only non-story prompts offer a safe default. Never accept a story choice by mashing E.
+          const focused = this.safeChoiceOpen && this.box.querySelector<HTMLButtonElement>('#answers button:focus');
+          if (focused) focused.click();
+          else document.getElementById('advance-text')?.click();
+.
+75c
+      if (byId('hud').hidden || document.querySelector('#house-trial[open]')) return;
+      if (e.repeat) {
+        if (this.safeChoiceOpen && ['Enter','NumpadEnter','Space','KeyE'].includes(e.code)) e.preventDefault();
+        return;
+      }
+.
+73c
+    this.box.addEventListener('cancel', e => {
+      e.preventDefault();
+      if (this.safeChoiceOpen) this.box.querySelector<HTMLButtonElement>('#answer-0')?.click();
+    },opts);
+.
+56a
+  private safeChoiceOpen = false;
+.
+25c
+    <p>方向键或 WASD 移动，也可点击地面。贴近物件按 E 调查。B 开关背包，Esc 或 M 开关手记、查看目标。离章时按 Tab 切换选项，E 或空格确认，Esc 取消。</p>
+.
+9a
+import { journalGoal } from '../story/journal';
+.
+=== src/world/encounters.ts
+178c
+        const fog = run.chapter===7 ? '黑雾遮住视线' : '藻雾遮住视线';
+        const message = {venom:fog,snare:'绳环惊动了林子',cold:'冰风割破衣角'}[z.kind] ?? '失足';
+        const lostInsight = insight - insightFor(run);
+        this.report([message, damage && `体力 −${damage}`, lostInsight>0 && `认知 −${lostInsight}`].filter(Boolean).join('，'));
+.
+174c
+        const damage = Math.min(cost,run.journey.hp-1);
+        const insight = insightFor(run);
+        run.journey.hp -= damage;
+.
+152,153c
+        const damage = Math.min(3,run.journey.hp-1);
+        run.journey.hp -= damage;
+        if (damage) this.report(`寒气透过衣领，体力 −${damage}。`);
+.
+137c
+      if(this.clear(view,next)) {
+        if (next.x !== view.x) view.setFlipX(next.x > view.x);
+        view.setPosition(next.x,next.y);
+      }
+.
+99a
+      gait(view);
+.
+0a
+import { gait } from './gait';
+.
+=== src/world/gait.ts
+0a
+import type Phaser from 'phaser';
+import { settings } from '../audio';
+
+// Each strip has eight cells, the same size and origin as the idle image.
+const tracks = new WeakMap<Phaser.GameObjects.Image, {idle:string; strip:string; x:number; y:number; phase:number; stride:number; movedAt:number}>();
+
+/** Sample actual displacement, not time: a blocked path must not run in place. */
+export function gait(view: Phaser.GameObjects.Image) {
+  let track = tracks.get(view);
+  if (!track) {
+    const idle = view.texture.key;
+    const strip = 'move-' + idle.slice(idle.indexOf('-')+1);
+    if (!view.scene.textures.exists(strip)) return;
+    const texture = view.scene.textures.get(strip);
+    if (!texture.has('0')) {
+      for (let i=0;i<8;i++) texture.add(String(i),0,i*view.width,0,view.width,view.height);
+    }
+    const stride = Math.max(38, Math.min(96, view.displayHeight * 1.2));
+    track = {idle,strip,x:view.x,y:view.y,phase:0,stride,movedAt:-Infinity};
+    tracks.set(view,track);
+  }
+  const distance = Math.hypot(track.x-view.x,track.y-view.y);
+  track.x = view.x;
+  track.y = view.y;
+  // Trail points are sampled every four pixels; bridge the gap between samples.
+  const now = view.scene.time.now;
+  if (settings.motion && distance < .001 && now-track.movedAt < 95) return;
+  if (!settings.motion || distance < .001 || distance > track.stride) {
+    if (view.texture.key !== track.idle) view.setTexture(track.idle);
+    return;
+  }
+  track.movedAt = now;
+  track.phase = (track.phase + distance / track.stride) % 1;
+  const frame = String(Math.floor(track.phase*8));
+  if (view.texture.key !== track.strip) view.setTexture(track.strip,frame);
+  else if (view.frame.name !== frame) view.setFrame(frame);
+}
+.
+=== src/world/travellers.ts
+89c
+      if (step.x !== member.x) member.setFlipX(step.x < member.x);
+      member.setPosition(step.x,step.y).setDepth(step.y*100-10);
+.
+80a
+    this.group.forEach(gait);
+.
+0a
+import { gait } from './gait';
+.
