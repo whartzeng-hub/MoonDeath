@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -82,35 +83,41 @@ def fonts(folder):
             (dest / (target + '.woff2')).write_bytes(package.extractfile(member).read())
 
 
+def git(folder, *args):
+    return subprocess.check_output(['git', '-c', 'core.autocrlf=false', '-c', 'core.hooksPath=/dev/null', *args], cwd=folder).strip().decode('ascii')
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit('Usage: python3 sync/7019ab6/restore.py ../MoonDeath-restored')
     out = Path(sys.argv[1]).absolute()
     if out.is_symlink() or out.exists() or out.resolve().is_relative_to(ROOT):
         raise SystemExit('Choose a new sibling directory outside the current repository.')
+    out = out.resolve()
     deltas = [read_delta(name) for name in DIGESTS]
     with TemporaryDirectory(dir=out.parent) as tmp:
         folder = Path(tmp).resolve() / 'source'
         folder.mkdir()
-        def git(*args):
-            return subprocess.check_output(['git', '-c', 'core.autocrlf=false', '-c', 'core.hooksPath=/dev/null', *args], cwd=folder).strip().decode('ascii')
-        git('init', '-q')
-        git('fetch', '-q', '--no-tags', '--depth=1', ROOT.as_uri(), BASE)
-        git('checkout', '-q', '-b', 'reviewed-7019ab6', BASE)
+        git(folder, 'init', '-q')
+        git(folder, 'fetch', '-q', '--no-tags', '--depth=1', ROOT.as_uri(), BASE)
+        git(folder, 'checkout', '-q', '-b', 'reviewed-7019ab6', BASE)
         for delta in deltas:
             apply_ed(folder, delta)
         generator = folder / 'art/characters/map-motion.py'
         verify(generator.read_bytes(), '9905723de73bb03a718d4f7afafc04534a4db141e9e1801d41eeee32c5457375', 'map-motion.py')
         subprocess.run([sys.executable, '-I', str(generator)], cwd=folder, check=True)
         fonts(folder)
-        git('add', '--', 'README.md', 'art/characters/map-motion.py', 'docs', 'public', 'src', 'tests')
-        tree = git('write-tree')
+        git(folder, 'add', '--', 'README.md', 'art/characters/map-motion.py', 'docs', 'public', 'src', 'tests')
+        tree = git(folder, 'write-tree')
         if tree != TREE:
             raise SystemExit('Unexpected tree ' + tree + '; check Pillow and PNG compression versions.')
-        if out.exists() or out.is_symlink():
-            raise FileExistsError(out)
-        folder.rename(out)
-        print('Verified', tree, 'in', out, '(changes staged, no push)')
+        # Avoid moving a packed Git repository across virtual filesystem layers.
+        # copytree refuses to overwrite any existing output directory.
+        shutil.copytree(folder, out)
+    git(out, 'fsck', '--connectivity-only', '--no-reflogs')
+    if git(out, 'write-tree') != TREE or len(git(out, 'diff', '--cached', '--name-only', 'HEAD').splitlines()) != 48:
+        raise SystemExit('Export verification failed.')
+    print('Verified', tree, 'in', out, '(48 changes staged, no push)')
 
 
 if __name__ == '__main__':
