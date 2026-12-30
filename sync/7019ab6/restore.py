@@ -26,9 +26,21 @@ def verify(data, expected, label):
     return data
 
 
+def read_delta(name):
+    data = (HERE / name).read_bytes().replace(b'\r\n', b'\n')
+    # Two lines differed in the text transport. Recover the originals and verify
+    # against the pre-transfer diff -e checksums before applying any edits.
+    if name == 'app.ed':
+        data = data.replace(b'dialog h2 { font: 27px var(--game-font); font-weight: 400; letter-spacing: .2em; margin: 0 0 22px; color: #d8dec3; }',
+                            b'dialog h2 { font: 27px var(--game-font); font-weight: 400; letter-spacing: .2em; }')
+    elif name == 'tests.ed':
+        data = data.replace(b'    if (id) complete(run,id,choices(run,id)[0]);\n', b'    if (id) complete(run,id);\n')
+    return verify(data, DIGESTS[name], name)
+
+
 def apply_ed(folder, data):
     # Only byte-level a/c/d commands from diff -e, never shell out to ed.
-    for section in data.split(b'=== ')[1:]:
+    for section in re.split(rb'(?m)^=== ', data)[1:]:
         header, body = section.split(b'\n', 1)
         path = folder / header.decode('utf-8')
         if not path.resolve().is_relative_to(folder) or path.is_symlink():
@@ -76,7 +88,7 @@ def main():
     out = Path(sys.argv[1]).absolute()
     if out.is_symlink() or out.exists() or out.resolve().is_relative_to(ROOT):
         raise SystemExit('Choose a new sibling directory outside the current repository.')
-    deltas = [verify((HERE / name).read_bytes().replace(b'\r\n', b'\n'), digest, name) for name, digest in DIGESTS.items()]
+    deltas = [read_delta(name) for name in DIGESTS]
     with TemporaryDirectory(dir=out.parent) as tmp:
         folder = Path(tmp).resolve() / 'source'
         folder.mkdir()
