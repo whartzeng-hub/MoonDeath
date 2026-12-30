@@ -1,0 +1,567 @@
+=== tests/browser/campaign-combat.cjs
+122a
+        assert.ok(seen.has('1'));
+        if (id !== 'guardian') assert.ok(seen.has('2'), id);
+        if (id === 'kane') assert.ok(seen.has('2-dark') && seen.has('3'));
+.
+92a
+          const phase = await page.locator('.battle-ui').getAttribute('data-phase');
+          const unlit = await page.locator('[data-action="ignite"]:visible').count();
+          const expected = phase === '1' ? openers[id] : id === 'kane' && phase === '2' && !unlit ? '最后一刻' : undefined;
+          const warning = page.locator('.phase-opener');
+          if (expected) assert.equal(await warning.innerText(),`若转阶段，起手为「${expected}」`);
+          else assert.equal(await warning.count(),0);
+          const step = phase + (unlit ? '-dark' : '');
+          if (!seen.has(step)) {
+            seen.add(step);
+            const panel = page.locator('.battle-intent');
+            assert.ok(await panel.isVisible());
+            const rect = await panel.boundingBox();
+            const menu = await page.locator('.battle-bottom').boundingBox();
+            assert.ok(rect.y > 0 && rect.y + rect.height < menu.y, `intent overlaps actions: ${id}/${step}`);
+            if (phase !== '1') await shot(id + '-' + step);
+          }
+.
+89a
+        const seen = new Set();
+        const openers = {winter:'寒潮', wolf:'扑咬', greed:'贪食', mermaid:'寒潮', hunter:'扑咬', faceless:'破碎的镜像', kane:'永夜'};
+.
+=== tests/browser/combat-resume.cjs
+140a
+      const ending = await page.evaluate(()=>JSON.parse(localStorage.getItem('moondeath.garden.auto')));
+      assert.deepEqual(ending.pages, []);
+      assert.deepEqual(ending.loose, {});
+      assert.deepEqual(ending.learned, ['rhyme']);
+      assert.equal(ending.lastMatch, false);
+.
+114c
+      await el('#answer-0').filter({ hasText: '重新挑战' }).click();
+.
+=== tests/browser/folio.cjs
+152,153c
+   await key('m');
+   assert.equal(await el('.location h2').innerText(),regions[2][1]);
+   assert.match(await el('#keys').innerText(),/最后一根火柴 · 未点燃/);
+   const manual=await page.evaluate(()=>JSON.parse(localStorage.getItem('moondeath.garden')));
+   assert.equal(manual.chapter,2);assert.equal(manual.lastMatch,true);
+   assert.equal(manual.look,alt?'male':'female');
+   assert.deepEqual(await data(),ending);
+.
+150a
+   const ending=await data();
+   assert.ok(ending.flags.includes('kane'));
+   assert.deepEqual(ending.pages,[]);assert.deepEqual(ending.loose,{});
+.
+87c
+       if(id==='next') {
+         if(await el('.location h2').innerText()!==regions[initial.chapter][1])return;
+         if(await el('#answer-1').filter({hasText:'离开本章'}).count()) {
+           assert.match(await el('#words').innerText(),/无法折返/);
+           await click('#answer-1');
+           await el('.location h2').filter({hasText:regions[initial.chapter+1][1]}).waitFor();
+           return; // The outer loop handles the new intro exactly once.
+         }
+       }
+.
+13c
+ const executablePath=process.env.MOONDEATH_BROWSER;
+ const browser=await chromium.launch(executablePath ? {executablePath,headless:true,args:['--disable-webgl','--disable-gpu','--no-zygote']} : {channel,headless:true,args:['--enable-unsafe-swiftshader']});
+ fs.mkdirSync(dir,{recursive:true});
+.
+7c
+const channel=process.env.MOONDEATH_CHANNEL||'chrome', alt=channel==='msedge'||process.env.MOONDEATH_EXPLORE==='1';
+.
+=== tests/browser/guardian-ending.cjs
+70c
+      const report = await el('#words').innerText();
+      assert.match(report, /坏结局 · 雪下的脚印/);
+      assert.match(report, /月下祷告/);
+      assert.match(report, /暖炉灰烬 ×1/);
+      assert.match(report, /按 E 拾回/);
+      const save = await page.evaluate(()=>JSON.parse(localStorage.getItem('moondeath.garden.auto')));
+      assert.deepEqual(save.learned, []);
+      assert.equal(save.journey.bag.ashes,0);
+      assert.equal(save.journey.bag['gold-apple'],1);
+.
+12a
+  finish(progress, 'desk');
+.
+=== tests/browser/journal-exit.cjs
+0a
+// Check the production UI in an isolated profile. All checkpoints are made via story events.
+const assert = require('node:assert/strict');
+const { mkdirSync, readFileSync } = require('node:fs');
+const path = require('node:path');
+const { chromium } = require(process.env.MOONDEATH_PLAYWRIGHT_PATH || 'playwright');
+const { regions, chapterMap } = require('../../src/data/map-assets.ts');
+const { newProgress, advance, goal, finish, choices, fall } = require('../../src/story/progress.ts');
+const { journalGoal } = require('../../src/story/journal.ts');
+const { parseSave, autoKey } = require('../../src/save.ts');
+const manual = 'moondeath.garden';
+const dir = process.env.MOONDEATH_ARTIFACT_DIR;
+
+function until(target) {
+  const run = newProgress();
+  for (let i=0; i<40; i++) {
+    const id = goal(run);
+    if (id === target) return run;
+    if (id) finish(run,id,choices(run,id)[0]);
+    else assert.ok(advance(run));
+  }
+  assert.fail('Unreachable checkpoint: ' + target);
+}
+function at(run, name) {
+  const map = JSON.parse(readFileSync(path.join('dist',chapterMap(run.chapter,run.inside).file)));
+  const area = map.layers.flatMap(layer => layer.objects ?? []).find(o => o.name === name);
+  assert.ok(area,name);
+  run.position = {x:area.x+area.width/2,y:area.y+area.height/2};
+  return run;
+}
+async function check(browser,url) {
+  const p = await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});
+  const errors = [];
+  p.on('pageerror',err=>errors.push(err.message));
+  p.on('response',resp=>{ if (resp.status() >= 400) errors.push(resp.url()); });
+  p.setDefaultTimeout(7500);
+  const el = s=>p.locator(s), key = k=>p.keyboard.press(k), click = s=>el(s).click();
+  const text = s=>el(s).innerText();
+  const shot = async name=>{ if (dir) await p.screenshot({path:path.join(dir,name+'.png')}); };
+  const slot = name=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),name);
+  const seed = async run=>{
+    const data = JSON.stringify(run);
+    assert.deepEqual(parseSave(data),run);
+    await p.evaluate(([k,v])=>localStorage.setItem(k,v),[autoKey,data]);
+    await p.reload();
+    await click('#resume-auto');
+    await el('#hud:visible').waitFor();
+    await p.waitForTimeout(120);
+  };
+  const dialogue = async ()=>{
+    await el('#advance-text:visible').waitFor();
+    for (let i=0;i<30 && await el('#conversation[open]').count();i++) await click('#advance-text');
+    assert.equal(await el('#conversation[open]').count(),0);
+  };
+  const cancel = async k=>{
+    await key(k);
+    await el('#conversation').waitFor({state:'hidden'});
+    await p.waitForTimeout(200);
+    assert.equal(await el('dialog[open]').count(),0);
+    await key('e');
+    await el('#answer-0:focus').waitFor();
+    assert.match(await text('#words'),/无法折返/);
+  };
+  const notes = async (run, name, widths)=>{
+    const {objective,completed,total,chapter}=journalGoal(run);
+    await key('m');
+    assert.ok((await text('#objective-summary')).includes(objective));
+    assert.ok((await text('#field-notes')).includes(`${completed}/${total}`));
+    if (name==='empty') await shot('overview_1366x768');
+    await click('#field-notes');
+    assert.equal(await text('#current-objective'),objective);
+    if (name==='indoor') assert.equal(objective,'查看冷透的壁炉');
+    if (name==='outdoor') assert.equal(objective,'背着她，陪她回家');
+    assert.equal(await text('#objective-progress'),`${chapter} · 主线进展 ${completed} / ${total}`);
+    assert.equal(await text('#seen-title'),'已见闻');
+    if (name==='empty') assert.equal(await text('.field-list'),'尚无见闻。');
+    else {
+      assert.ok(await el('.field-list p').count());
+      if (name==='complete') assert.equal(await el('.field-list p').first().innerText(),'冷灰里的木柴');
+    }
+    for (const [width,height] of widths) {
+      await p.setViewportSize({width,height});
+      await p.waitForTimeout(120);
+      const metrics=await el('#journal').evaluate(d=>{
+        const box=d.getBoundingClientRect(),back=d.querySelector('#back-journal').getBoundingClientRect();
+        const current=d.querySelector('#current-objective'),style=getComputedStyle(current);
+        return {height:d.clientHeight,scroll:d.scrollHeight,overflow:d.scrollWidth-d.clientWidth,
+          backVisible:back.bottom<=box.bottom && back.top>=box.top && back.bottom<=innerHeight,
+          lines:Math.round(current.offsetHeight/parseFloat(style.lineHeight)),
+          objective:parseFloat(style.fontSize),progress:parseFloat(getComputedStyle(d.querySelector('#objective-progress')).fontSize)};
+      });
+      console.log(name,`${width}x${height}`,JSON.stringify(metrics));
+      await shot(`${name}_${width}x${height}`);
+      assert.ok(metrics.backVisible && metrics.overflow<=1 && metrics.scroll<=metrics.height+1);
+      assert.ok(metrics.lines<=2 && metrics.objective>=16 && metrics.progress===13);
+    }
+    await click('#back-journal');await click('#close-journal');
+    await p.setViewportSize({width:1366,height:768});
+  };
+  try {
+    if (dir) mkdirSync(dir,{recursive:true});
+    await p.goto(url);await click('#start-game');await dialogue();
+    const sizes=[[1366,768],[640,480],[375,667],[360,640]];
+    await notes(newProgress(),'empty',sizes);
+    await seed(at(newProgress(),'next'));
+    assert.match(await text('#toast'),/门闩/);
+    await key('e');assert.equal(await el('#conversation[open]').count(),0);
+    assert.equal((await slot(autoKey)).chapter,0);
+    await seed(at(newProgress(),'old-well'));await key('e');await dialogue();
+    assert.match(await text('#toast'),/出口已开/);
+    const before = await slot(autoKey);
+    await key('m');await click('#save-game');await click('#close-journal');
+    const old = await slot(manual);assert.equal(old.chapter,0);
+    await seed(at(before,'next'));await el('#answer-0:focus').waitFor();
+    await shot('exit');await cancel('e');await cancel('Space');await cancel('Escape');
+    await click('#answer-2');await el('#answer-0:focus').waitFor();
+    assert.match(await text('#words'),/覆盖/);await cancel('Escape');
+    assert.deepEqual(await slot(manual),old);
+    await p.evaluate(k=>{
+      const save=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(name,value) {
+        if(name===k) { Storage.prototype.setItem=save; throw new Error('test: storage unavailable'); }
+        return save.call(this,name,value);
+      };
+    },manual);
+    await click('#answer-2');await click('#answer-1');
+    assert.match(await text('#toast'),/保存失败/);
+    assert.deepEqual(await slot(manual),old);assert.equal((await slot(autoKey)).chapter,0);
+    await key('e');await key('Tab');await key('Space');await dialogue();
+    assert.equal((await slot(autoKey)).chapter,1);assert.deepEqual(await slot(manual),old);
+    console.log('Locked gate, safe defaults, reopen, cancel overwrite, save failure, plain leave passed');
+
+    const town=until('door');
+    for (const id of ['desk','mittens','frost-pane','sled']) finish(town,id);
+    await seed(at(town,'door'));await notes(town,'outdoor',sizes);
+    await key('e');await dialogue();
+    await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).inside===true,autoKey);
+    const house = await slot(autoKey);assert.equal(goal(house),'door');
+    await notes(house,'indoor',[[640,480],[375,667]]);
+    await seed(at(house,'outside'));await key('e');
+    await p.waitForFunction(k=>!JSON.parse(localStorage.getItem(k)).inside,autoKey);
+    const outside=await slot(autoKey);
+    assert.equal(outside.chapter,1);assert.equal(goal(outside),'door');
+    assert.deepEqual(outside.pages,town.pages);assert.deepEqual(outside.loose,town.loose);
+    assert.equal(await el('#conversation[open]').count(),0);
+    await seed(at(house,'door'));await key('e');await dialogue();
+    await el('#toast:visible').filter({hasText:'出口已开'}).waitFor();
+    const completed=await slot(autoKey);
+    assert.equal(goal(completed),undefined);assert.equal(completed.lastMatch,true);
+    await notes(completed,'complete',sizes);
+    await seed(at(completed,'next'));await click('#answer-2');
+    await key('Tab');await key('e');await dialogue();
+    const saved=await slot(manual);assert.equal(saved.chapter,1);assert.ok(saved.pages.includes('prayer'));
+    assert.deepEqual(saved.loose,completed.loose);
+    const next=await slot(autoKey);assert.equal(next.chapter,2);assert.deepEqual(next.pages,[]);
+    assert.deepEqual(next.loose,{});assert.ok(next.learned.includes('prayer'));
+    await p.reload();await click('#continue-game');await el('#answer-0:focus').waitFor();
+    assert.match(await text('#words'), /覆盖自动档「狼之森林」/);
+    await key('Escape');await el('#conversation').waitFor({state:'hidden'});
+    assert.equal(await text('.location h2'),regions[1][1]);
+    assert.deepEqual(await slot(autoKey),next);
+    assert.deepEqual(await slot(manual),saved);
+    await key('m');await click('#return-title');await el('#resume-auto:visible').waitFor();
+    await p.reload();await el('#resume-auto:visible').waitFor();
+    assert.deepEqual(await slot(autoKey),next);
+    assert.deepEqual(await slot(manual),saved);
+    console.log('House, last match, separate manual and auto saves, no writes on manual load passed');
+    await seed(at(until('straw'),'wood'));await key('e');assert.match(await text('#toast'),/门里/);
+    const wolfSeal = until('brick');
+    await seed(wolfSeal);
+    await notes(wolfSeal,'wolf-seal',[[1366,768],[375,667]]);
+    for (const flag of ['ask','remember']) {
+      const run = until('future');
+      finish(run,'future',choices(run,'future').find(o=>o.flag===flag));
+      await seed(run);
+      await notes(run,flag,[[1366,768],[640,480]]);
+      assert.equal((await slot(autoKey)).flags.includes(flag),true);
+    }
+    const lost=newProgress();finish(lost,'guard-0');fall(lost);
+    await seed(at(lost,'guard-0'));await key('e');
+    await el('#toast:visible').filter({hasText:'重新拾回'}).waitFor();
+    const recovered=await slot(autoKey);
+    assert.deepEqual(recovered.learned,['glass']);assert.deepEqual(recovered.pages,['glass']);
+    assert.deepEqual(recovered.journey.bag,lost.journey.bag);
+    await key('e');assert.deepEqual(await slot(autoKey),recovered);
+    console.log('Out-of-order house and recovered enemy page without duplicate drops passed');
+
+    // Each fixture is scoped to this fresh browser profile, never a player's storage.
+    const pair = async (older, newer) => {
+      assert.deepEqual(parseSave(JSON.stringify(older)),older);
+      assert.deepEqual(parseSave(JSON.stringify(newer)),newer);
+      const raw = [JSON.stringify(older),JSON.stringify(newer)];
+      await p.evaluate(([m,a,values])=>{
+        localStorage.setItem(m,values[0]); localStorage.setItem(a,values[1]);
+      },[manual,autoKey,raw]);
+      await p.reload();await el('#continue-game:visible').waitFor();
+      return async () => assert.deepEqual(await p.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),[manual,autoKey]),raw);
+    };
+    const recent = until('bakery');
+    const garden = at(newProgress(),'old-well');
+    const unchanged = await pair(garden,recent);
+    await click('#continue-game');await el('#hud:visible').waitFor();
+    await key('m');await click('#return-title');await el('#resume-auto:visible').waitFor();
+    await p.reload();await el('#continue-game:visible').waitFor();await unchanged();
+    await click('#start-game');await el('#answer-0:focus').waitFor();
+    assert.match(await text('#words'),/开始新游戏.*冬夜小镇/);
+    await key('Escape');await el('#resume-auto:visible').waitFor();await unchanged();
+    await click('#continue-game');await el('#hud:visible').waitFor();await p.waitForTimeout(160);
+    await key('e');await el('#answer-0:focus').waitFor();
+    assert.match(await text('#words'),/从手动档继续.*冬夜小镇/);await unchanged();
+    await shot('protect-auto');await key('Tab');await key('Enter');await dialogue();
+    assert.equal((await slot(autoKey)).chapter,0);
+    assert.ok((await slot(autoKey)).flags.includes('old-well'));
+    assert.deepEqual(await slot(manual),garden);
+    const nearBoss=at(until('guardian'),'guardian');
+    const intact = await pair(nearBoss,next);
+    await click('#continue-game');await el('#answer-0:focus').waitFor();
+    assert.match(await text('#words'),/从手动档继续.*狼之森林/);await intact();
+    await key('Escape');await el('#resume-auto:visible').waitFor();await intact();
+    await click('#start-game');await el('#answer-0:focus').waitFor();await intact();
+    await click('#answer-1');await dialogue();
+    assert.equal((await slot(autoKey)).chapter,0);
+    assert.deepEqual((await slot(autoKey)).flags,[]);assert.deepEqual(await slot(manual),nearBoss);
+    console.log('Read-only restore, new game, approved progress, automatic boss contact passed');
+
+    const fog = at(until('kane'),'death-0');
+    await seed(fog);await el('#toast:visible').waitFor();
+    assert.match(await text('#toast'),/黑雾.*体力 −8.*认知 −1/);
+    await shot('fog');
+    const weak=at(until('jingwei'),'sea-0');weak.journey.hp=3;weak.haze=weak.observations.length;
+    await seed(weak);await el('#toast:visible').waitFor();
+    assert.match(await text('#toast'),/藻雾.*体力 −2/);assert.doesNotMatch(await text('#toast'),/认知/);
+    assert.deepEqual(errors,[]);
+    console.log('Hazard losses respect both floors; no page or HTTP errors');
+  } catch (e) {
+    await shot('error');console.error(errors, (await text('body')).slice(-500));throw e;
+  } finally {await p.close();}
+}
+async function run() {
+  const {preview}=await import('vite');
+  const service=await preview({preview:{host:'127.0.0.1',port:5296,strictPort:false}});
+  let browser;
+  try {
+    browser=await chromium.launch({channel:process.env.MOONDEATH_CHANNEL||'chrome',headless:true});
+    console.log('Browser',browser.version());
+    await check(browser,service.resolvedUrls.local[0]);
+  } finally {await browser?.close();await service.close();}
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});
+.
+=== tests/campaign-combat.test.mjs
+157a
+});
+
+test('a no-skill mainline with no optional companions remains winnable using earned gear and available rest', () => {
+  const run = newProgress();
+  let fights = 0;
+  while (run.chapter < tales.length) {
+    let events = 0;
+    while (goal(run)) {
+      assert.ok(++events <= 20, 'mainline event progression stalled');
+      const id = goal(run);
+      const event = tales[run.chapter].events[id];
+      if (event?.fight) {
+        // Rest is a currently available exploration action, not a battle cheat.
+        rest(run);
+        let state = advanceBattle(createCampaignBattle(event.fight, run.journey, run)).state;
+        assert.deepEqual(state.combatants.player.skillIds, [], event.fight);
+        assert.ok(!run.allies.some(id => ['pigs','red'].includes(id)));
+        let turns = 0;
+        while (!state.result && turns++ < 100) {
+          const hp = state.combatants.player.hp;
+          // Match BattleUI: a skill preview must be evaluated on the enemy's turn.
+          const intent = getEnemyAction({ ...state, currentActor: 'enemy' });
+          if (id === 'greed' && turns === 1) assert.equal(intent.skillId, 'stone');
+          let action;
+          if (requiresMatch(state)) action = { action: 'ignite' };
+          else {
+            const supplies = hp <= 26 ? ['gold-apple', 'red-apple'] : hp <= 34 ? ['red-apple'] : [];
+            const itemId = supplies.find(id => getItemBlockReason(state, id) === null);
+            if (itemId) action = { action: 'item', itemId };
+            else if (intent.type === 'skill' && ['pendulum', 'midnight', 'stone', 'lunge'].includes(intent.skillId)) action = { action: 'defend' };
+            else action = { action: getLegalActions(state, 'player').includes('attack') ? 'attack' : 'defend' };
+          }
+          const transition = submitAction(state, { actor: 'player', actionSequence: state.actionSequence, ...action });
+          assert.ok(transition.accepted, `${event.fight}: ${JSON.stringify(action)}`);
+          state = advanceBattle(transition.state).state;
+        }
+        assert.equal(state.result?.outcome, 'victory', `${event.fight} should be winnable`);
+        run.journey = { hp: state.combatants.player.hp, mp: state.combatants.player.mp, bag: { ...state.bag } };
+        fights++;
+      }
+      let option;
+      if (id === 'wolf') option = choices(run, id).find(entry => entry.flag === 'pigs-home');
+      else if (id === 'choice') option = choices(run, id).find(entry => entry.flag === 'red-alone');
+      else if (event?.options) option = choices(run, id)[0];
+      const previous = id;
+      finish(run, id, option);
+      assert.notEqual(goal(run), previous, `${previous} should advance the mainline`);
+    }
+    if (run.chapter < tales.length - 1) assert.ok(advance(run));
+    else break;
+  }
+  assert.equal(fights, 8);
+  assert.deepEqual(run.learned, []);
+  assert.deepEqual(run.allies, []);
+  assert.ok(done(run, 'kane'));
+.
+45c
+  test('[full skill fixture] ' + boss.name + ' is winnable without companions using earned gear, at most one apple, no rest during combat', () => {
+.
+6a
+import { newProgress, goal, advance, finish, choices, rest, done } from '../src/story/progress.ts';
+import { tales } from '../src/data/tales.ts';
+.
+=== tests/journey-feedback.test.mjs
+0a
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { tales } from '../src/data/tales.ts';
+import { regions } from '../src/data/map-assets.ts';
+import { parseSave } from '../src/save.ts';
+import { journalGoal } from '../src/story/journal.ts';
+import { advance, choices, done, fall, finish, goal, newProgress, recoverPage, useSupply } from '../src/story/progress.ts';
+
+const restore = run => {
+  const save = parseSave(JSON.stringify(run));
+  assert.ok(save, 'valid v1 checkpoint');
+  return newProgress(save);
+};
+function complete(run, id) {
+  finish(run,id,choices(run,id)[0]);
+  assert.ok(done(run,id),id);
+}
+function until(target) {
+  const run = newProgress();
+  for (let i=0; i<40; i++) {
+    const id = goal(run);
+    if (id === target) return run;
+    if (id) complete(run,id,choices(run,id)[0]);
+    else assert.ok(advance(run));
+  }
+  assert.fail('Unreachable checkpoint: '+target);
+}
+
+test('all 28 journal prompts follow actual v1 checkpoints without navigation or late revelations',()=>{
+  const run = newProgress();
+  let count = 0;
+  for (const [chapter,tale] of tales.entries()) {
+    for (const [index,id] of tale.path.entries()) {
+      assert.equal(goal(run),id);
+      const before = structuredClone(run);
+      const info = journalGoal(run);
+      assert.deepEqual(run,before);
+      assert.deepEqual(journalGoal(restore(run)),info);
+      assert.equal(info.chapter,regions[chapter][2]);
+      assert.equal(info.completed,index);
+      assert.equal(info.total,tale.path.length);
+      assert.ok(info.objective.length>0 && info.objective.length<=24);
+      assert.doesNotMatch(info.objective,/北门|东边|西边|南边|北边|坐标|导航|[←↑→↓]|红丝带|病历|癌症|死神|[0-9]/);
+      if (!done(run,'chest')) assert.doesNotMatch(info.objective,/钥匙/);
+      if (!done(run,'record')) assert.doesNotMatch(info.objective,/凯恩/);
+      complete(run,id);count++;
+    }
+    const {objective,completed,total} = journalGoal(run);
+    assert.equal(completed,total);
+    if (chapter+1 < tales.length) {
+      assert.match(objective,/出口已开/);
+      assert.ok(!objective.includes(regions[chapter+1][1]));
+      assert.ok(advance(run));
+    } else assert.doesNotMatch(objective,/出口|继续探索/);
+  }
+  assert.equal(count,28);
+});
+
+test('indoor and outdoor objectives differ, but neither a side event nor reading notes advances the door',()=>{
+  const run = until('door');
+  const outside = journalGoal(run);
+  assert.equal(outside.objective,'背着她，陪她回家');
+  assert.equal(outside.completed,4);
+  assert.equal(outside.total,5);
+  complete(run,'desk');
+  assert.deepEqual(journalGoal(run),outside);
+  run.inside=true;
+  complete(run,'chair');
+  const inside = journalGoal(restore(run));
+  assert.equal(inside.objective,'查看冷透的壁炉');
+  assert.doesNotMatch(inside.objective,/干柴|生火|救活/);
+  assert.equal(inside.completed,outside.completed);
+  assert.equal(goal(run),'door');
+  run.inside=false;
+  assert.deepEqual(journalGoal(run),outside);
+});
+
+test('a wolf seal becomes a lead only after the wooden house; no premature rescue objective',()=>{
+  const run = until('wood');
+  assert.doesNotMatch(journalGoal(run).objective,/狼印|脚铐/);
+  complete(run,'wood');
+  const info = journalGoal(restore(run));
+  assert.equal(goal(run),'brick');
+  assert.equal(info.completed,2);
+  assert.match(info.objective,/脚铐.*狼印/);
+  assert.doesNotMatch(info.objective,/救出|小妹|关押|长廊|砖屋/);
+});
+
+for (const flag of ['ask','remember']) {
+  test(`the next objective questions the mirror without recasting the ${flag} choice`,()=>{
+    const run = until('future');
+    finish(run,'future',choices(run,'future').find(o=>o.flag===flag));
+    const saved = restore(run);
+    assert.ok(done(saved,flag));
+    assert.ok(!done(saved,flag==='ask' ? 'remember' : 'ask'));
+    assert.equal(goal(saved),'faceless');
+    assert.equal(journalGoal(saved).objective,'弄清镜中记忆为何矛盾');
+    assert.equal(journalGoal(saved).completed,3);
+  });
+}
+
+test('defeat lists actual losses; recovering found and enemy books never pays the drops again',()=>{
+  const run = newProgress();
+  assert.equal(recoverPage(run,'west-marker'),undefined);
+  complete(run,'west-marker');complete(run,'old-well');assert.ok(advance(run));
+  complete(run,'foe');complete(run,'desk');complete(run,'bakery');
+  const loss = fall(run);
+  assert.match(loss,/蜡烛的余温/);assert.match(loss,/月下祷告/);
+  assert.match(loss,/金苹果 ×1/);assert.match(loss,/暖炉灰烬 ×1/);
+  assert.doesNotMatch(loss,/破碎的镜像|月光露/);
+  const restored = restore(run);
+  assert.deepEqual(restored.learned,['mirror']);
+  assert.equal(restored.charm,'bell');
+  assert.equal(restored.journey.bag['gold-apple'],1);
+  const before = structuredClone(restored);
+  for (const [source,book] of [['foe','ember'],['desk','prayer']]) {
+    assert.equal(recoverPage(restored,source),book);
+    assert.equal(recoverPage(restored,source),undefined);
+    assert.deepEqual(finish(restored,source),[]);
+  }
+  assert.deepEqual(restored.pages,['ember','prayer']);
+  assert.deepEqual(restored.journey,before.journey);
+  assert.deepEqual(restored.flags,before.flags);
+  assert.deepEqual(journalGoal(restored),journalGoal(before));
+  fall(restored);assert.deepEqual(restored.learned,['mirror']);
+  assert.match(fall(restored),/没有遗失/);
+});
+
+test('consumed temporary supplies are not reported or charged twice',()=>{
+  const run = newProgress();complete(run,'west-marker');
+  run.journey.mp-=5;
+  assert.ok(useSupply(run,'moon-dew'));
+  assert.doesNotMatch(fall(run),/月光露|×0/);
+  assert.equal(run.journey.bag['moon-dew'],2);
+});
+
+test('the last victory settles only pending labels and preserves the actual bag, HP, skills and ending',()=>{
+  const run = until('kane');complete(run,'guard-7');
+  run.journey.hp -= 60;
+  assert.ok(useSupply(run,'gold-apple'));
+  run.journey.hp=31;
+  const before=structuredClone(run);
+  assert.ok(before.pages.includes('kiss') && before.loose.candle>0);
+  complete(run,'kane');
+  assert.deepEqual(run.pages,[]);assert.deepEqual(run.loose,{});
+  assert.deepEqual(run.journey,before.journey);assert.deepEqual(run.learned,before.learned);
+  assert.equal(run.lastMatch,false);assert.equal(advance(run),false);
+  assert.deepEqual(restore(run),run);
+  // Old completed saves could retain labels. Loading them must not grant or deduct anything.
+  const legacy = {...run,pages:before.pages,loose:before.loose};
+  assert.deepEqual(restore(legacy),run);
+  assert.deepEqual(restore(before),before);
+});
+
+test('legacy saves without learned recover only earned book sources; explicit losses stay lost',()=>{
+  const run=newProgress();complete(run,'west-marker');
+  const legacy=structuredClone(run);delete legacy.learned;delete legacy.pages;
+  assert.deepEqual(restore(legacy).learned,['mirror']);
+  fall(run);assert.deepEqual(restore(run).learned,[]);
+});
+.
