@@ -8,6 +8,7 @@
     "dev": "vite --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
+    "postbuild": "node -e \"require('node:fs').copyFileSync('release/r28.html','dist/index.html')\"",
     "offline": "node scripts/offline.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test tests/*.test.mjs"
